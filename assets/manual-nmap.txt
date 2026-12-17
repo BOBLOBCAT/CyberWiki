@@ -1,0 +1,2620 @@
+NMAP(1)                    Guía de referencia de Nmap                   NMAP(1)
+
+NOMBRE
+     nmap  -  Herramienta  de  exploración  de redes y de sondeo de seguridad /
+     puertos
+
+SINOPSIS
+     nmap [Tipo de sondeo...] [Opciones] {especificación de objetivo}
+
+DESCRIPCIÓN
+     Nmap (“mapeador de redes”) es una herramienta de código abierto  para  ex‐
+     ploración de red y auditoría de seguridad. Se diseñó para analizar rápida‐
+     mente grandes redes, aunque funciona muy bien contra equipos individuales.
+     Nmap  utiliza paquetes IP "crudos" («raw», N. del T.) en formas originales
+     para determinar qué equipos se encuentran disponibles en una red, qué ser‐
+     vicios (nombre y versión de la aplicación) ofrecen, qué sistemas  operati‐
+     vos  (y  sus versiones) ejecutan, qué tipo de filtros de paquetes o corta‐
+     fuegos se están utilizando así como docenas de otras características. Aun‐
+     que generalmente se utiliza Nmap en auditorías de seguridad, muchos  admi‐
+     nistradores  de  redes  y sistemas lo encuentran útil para realizar tareas
+     rutinarias, como puede ser el inventariado de la red, la planificación  de
+     actualización  de servicios y la monitorización del tiempo que los equipos
+     o servicios se mantiene activos.
+
+     La salida de Nmap es un listado de objetivos analizados,  con  información
+     adicional  para cada uno dependiente de las opciones utilizadas. La infor‐
+     mación primordial es la “tabla de puertos interesantes”. Dicha tabla lista
+     el número de puerto y protocolo, el nombre más común del  servicio,  y  su
+     estado.  El  estado  puede ser open (abierto), filtered (filtrado), closed
+     (cerrado), o unfiltered (no filtrado). Abierto significa que la aplicación
+     en la máquina destino se encuentra esperando conexiones o paquetes en  ese
+     puerto. Filtrado indica que un cortafuegos, filtro, u otro obstáculo en la
+     red está bloqueando el acceso a ese puerto, por lo que Nmap no puede saber
+     si  se encuentra abierto o cerrado. Los puertos cerrados no tienen ninguna
+     aplicación escuchando en los mismos, aunque podrían abrirse  en  cualquier
+     momento.  Los  clasificados como no filtrados son aquellos que responden a
+     los sondeos de Nmap, pero para los que que Nmap no puede determinar si  se
+     encuentran abiertos o cerrados. Nmap informa de las combinaciones de esta‐
+     do  open|filtered  y closed|filtered cuando no puede determinar en cual de
+     los dos estados está un puerto. La tabla de puertos también puede  incluir
+     detalles  de la versión de la aplicación cuando se ha solicitado detección
+     de versiones. Nmap ofrece información de los protocolos IP soportados,  en
+     vez  de  puertos  abiertos, cuando se solicita un análisis de protocolo IP
+     con la opción (-sO).
+
+     Además de la tabla de puertos interesantes,  Nmap  puede  dar  información
+     adicional  sobre los objetivos, incluyendo el nombre de DNS según la reso‐
+     lución inversa de la IP, un listado de sistemas operativos  posibles,  los
+     tipos de dispositivo, y direcciones MAC.
+
+     Puede  ver  un  análisis  típico con Nmap en Ejemplo 1, “Ejemplo típico de
+     análisis con Nmap”. Los únicos parámetros de Nmap que se utilizan en  este
+     ejemplo son la opción -A, que habilita la detección de sistema operativo y
+     versión,  y  la opción -T4 que acelerar el proceso, y después el nombre de
+     los dos objetivos.
+
+     Ejemplo 1. Ejemplo típico de análisis con Nmap
+
+         # nmap -A -T4 scanme.nmap.org saladejuegos
+
+         Starting nmap ( https://nmap.org/ )
+         Interesting ports on scanme.nmap.org (205.217.153.62):
+         (The 1663 ports scanned but not shown below are in state: filtered)
+         PORT    STATE  SERVICE VERSION
+         22/tcp  open   ssh     OpenSSH 3.9p1 (protocol 1.99)
+         53/tcp  open   domain
+         70/tcp  closed gopher
+         80/tcp  open   http    Apache httpd 2.0.52 ((Fedora))
+         113/tcp closed auth
+         Device type: general purpose
+         Running: Linux 2.4.X|2.5.X|2.6.X
+         OS details: Linux 2.4.7 - 2.6.11, Linux 2.6.0 - 2.6.11
+         Uptime 33.908 days (since Thu Jul 21 03:38:03 2005)
+
+         Interesting ports on saladejuegos.nmap.org (192.168.0.40):
+         (The 1659 ports scanned but not shown below are in state: closed)
+         PORT     STATE SERVICE       VERSION
+         135/tcp  open  msrpc         Microsoft Windows RPC
+         139/tcp  open  netbios-ssn
+         389/tcp  open  ldap?
+         445/tcp  open  microsoft-ds  Microsoft Windows XP microsoft-ds
+         1002/tcp open  windows-icfw?
+         1025/tcp open  msrpc         Microsoft Windows RPC
+         1720/tcp open  H.323/Q.931   CompTek AquaGateKeeper
+         5800/tcp open  vnc-http      RealVNC 4.0 (Resolution 400x250; VNC TCP port: 5900)
+         5900/tcp open  vnc           VNC (protocol 3.8)
+         MAC Address: 00:A0:CC:63:85:4B (Lite-on Communications)
+         Device type: general purpose
+         Running: Microsoft Windows NT/2K/XP
+         OS details: Microsoft Windows XP Pro RC1+ through final release
+         Service Info: OSs: Windows, Windows XP
+
+         Nmap finished: 2 IP addresses (2 hosts up) scanned in 88.392 seconds
+
+     Puede obtener la versión más reciente de  Nmap  en  https://nmap.org/.  La
+     versión   más   reciente  de  la  página  de  manual  está  disponible  en
+     https://nmap.org/man/.
+
+NOTAS DE LA TRADUCCIÓN
+     Esta edición de la Guía de referencia de Nmap ha sido traducida de la ver‐
+     sión 3137 de la versión original en inglés[1] por Arturo Busleiman  <buan‐
+     zo_AT_buanzo.com.ar>, Pablo Fernández <pablo_AT_littleQ.net> y Javier Fer‐
+     nández-Sanguino  <jfs_AT_computer.org>.  Aunque nuestra intención es hacer
+     Nmap más accesible a los lectores españoles en todo el  mundo  no  podemos
+     garantizar  que  esta  traducción  está tan actualizada o completa como la
+     versión oficial en inglés. Este trabajo puede ser modificado  y  redistri‐
+     buido bajo los términos de la Licencia Creative Commons Atribución[2].
+
+     Esta traducción ha sido adaptada al español como se habla en España (loca‐
+     lización  «es_ES»)  por  Javier Fernández-Sanguino. Cualquier comentario o
+     errata sobre esta traducción debe enviarse a Javier  Fernández-Sanguino  a
+     la dirección arriba indicada. El coordinador de la traducción quiere agra‐
+     decer el esfuerzo de revisión realizado por Jesús Escoredo.
+
+   Glosario de traducción
+     A continuación se listan las traducciones utilizadas a los términos origi‐
+     nales en inglés en este documento, es decir, el glosario utilizado en este
+     documento:
+
+     Decoy
+         Traducido con el término «señuelo».
+
+     Fingerprinting
+         «Identificación  por  huellas»  (se  entiende digitales), se utilizado
+         conjuntamente con la detección de sistema operativo por lo que a veces
+         se utiliza éste o se reduce a «identificación».
+
+     Host
+         Traducido habitualmente como «equipo» o «sistema».
+
+     Port scan
+         Barrido de puertos.
+
+     (to) Probe
+         Traducido con el término «sondear» (o «sonda»).
+
+     (to) Scan
+         Traducido como «sondear» (o «sondeo») o «análizar» (o «análisis»),  no
+         se  utiliza  «escanear» (o «escaneo») ya que éste término es, literal‐
+         mente “pasar por el escáner”.
+
+     (To) Spoof
+         Traducido por «falsificar».
+
+     Existen otros términos que puedan aparecer en el documento traducidos pero
+     cuya traducción es ambigua. En este caso las traducciones se introducen en
+     el texto acompañadas de notas de traducción (mostradas como «N.  del  T.»)
+     indicando  el término original la primera vez que éste aparezca en el tex‐
+     to.
+
+     Nótese que éste glosario difiere en algunos términos  del  utilizado  para
+     otras  traducciones, como la traducción realizada por Marbo Babosa del ar‐
+     tículo Deteccion Remota de SO via Reconocimiento de Pila TCP/IP[3]  (docu‐
+     mento traducido al español como se habla en México).
+
+RESUMEN DE OPCIONES
+     Cuando se ejecuta Nmap sin parámetros se muestra este resumen de opciones.
+     Puede      encontrar      siempre      la      última      versión      en
+     https://nmap.org/data/nmap.usage.txt. Aunque ayuda a recordar las opciones
+     más habituales no es un sustituto de la documentación en detalle que acom‐
+     paña al resto de este manual. Algunas de las opciones menos  conocidas  no
+     se incluyen aquí.
+
+         Uso: nmap [Tipo(s) de Análisis] [Opciones] {especificación de objetivos}
+         ESPECIFICACIÓN DE OBJETIVO:
+           Se pueden indicar nombres de sistema, direcciones IP, redes, etc.
+           Ej: scanme.nmap.org, microsoft.com/24, 192.168.0.1; 10.0.0-255.1-254
+           -iL <archivo_entrada>: Lee una lista de sistemas/redes del archivo.
+           -iR <número de sistemas>: Selecciona objetivos al azar
+           --exclude <sist1[,sist2][,sist3],...>: Excluye ciertos sistemas o redes
+           --excludefile <fichero_exclusión>: Excluye los sistemas indicados en el fichero
+         DESCUBRIMIENTO DE HOSTS:
+           -sL: Sondeo de lista - Simplemente lista los objetivos a analizar
+           -sP: Sondeo Ping     - Sólo determina si el objetivo está vivo
+           -P0: Asume que todos los objetivos están vivos
+           -PS/PA/PU [listadepuertos]: Análisis TCP SYN, ACK o UDP de los puertos indicados
+           -PE/PP/PM: Solicita un análisis ICMP del tipo echo, marca de fecha y máscara de red
+           -n/-R: No hacer resolución DNS / Siempre resolver [por omisión: a veces]
+           --dns-servers <serv1[,serv2],...>: Especificar servidores DNS específicos
+           --system-dns: Utilizar la resolución del sistema operativo
+         TÉCNICAS DE ANÁLISIS:
+           -sS/sT/sA/sW/sM: Análisis TCP SYN/Connect()/ACK/Window/Maimon
+           -sN/sF/sX: Análisis TCP Null, FIN, y Xmas
+           --scanflags <indicador>: Personalizar los indicadores TCP a utilizar
+           -sI <sistema zombi[:puerto_sonda]>: Análisis pasivo («Idle», N. del T.)
+           -sO: Análisis de protocolo IP
+           -b <servidor ftp rebote>: Análisis por rebote FTP
+         ESPECIFICACIÓN DE PUERTOS Y ORDEN DE ANÁLISIS:
+           -p <rango de puertos>: Sólo sondear los puertos indicados
+             Ej: -p22; -p1-65535; -p U:53,111,137,T:21-25,80,139,8080
+           -F: Rápido - Analizar sólo los puertos listados en el archivo nmap-services
+           -r: Analizar los puertos secuencialmente, no al azar.
+         DETECCIÓN DE SERVICIO/VERSIÓN:
+           -sV: Sondear puertos abiertos, para obtener información de servicio/versión
+           --version-intensity <nivel>: Fijar de 0 (ligero) a 9 (probar todas las sondas)
+           --version-light: Limitar a las sondas más probables (intensidad 2)
+           --version-all: Utilizar todas las sondas (intensidad 9)
+           --version-trace: Presentar actividad detallada del análisis (para depurar)
+          DETECCIÓN DE SISTEMA OPERATIVO
+           -O: Activar la detección de sistema operativo (SO)
+           --osscan-limit: Limitar la detección de SO a objetivos prometedores
+           --osscan-guess: Adivinar el SO de la forma más agresiva
+         TEMPORIZADO Y RENDIMIENTO:
+           -T[0-5]: Seleccionar plantilla de temporizado (los números altos son más rápidos)
+           --min-hostgroup/max-hostgroup <tamaño>: Paralelizar los sondeos
+           --min-parallelism/max-parallelism <numsondas>: Paralelización de sondeos
+           --min-rtt-timeout/max-rtt-timeout/initial-rtt-timeout <msegs>: Indica
+             el tiempo de ida y vuelta de la sonda
+           --max-retries <reintentos>: Limita el número máximo de retransmisiones de las
+             sondas de análisis de puertos
+           --host-timeout <msegs>: Abandonar un objetivo pasado este tiempo
+           --scan-delay/--max-scan-delay <msegs>: Ajusta el retraso entre sondas
+         EVASIÓN Y FALSIFICACIÓN PARA CORTAFUEGOS/IDS:
+           -f; --mtu <valor>: fragmentar paquetes (opc. con el MTU indicado)
+           -D <señuelo1,señuelo2[,ME],...>: Disimular el análisis con señuelos
+              N. del T.: «ME» es «YO» mismo.
+           -S <Dirección_IP>: Falsificar la dirección IP origen
+           -e <interfaz>: Utilizar la interfaz indicada
+           -g/--source-port <numpuerto>: Utilizar el número de puerto dado
+           --data-length <num>: Agregar datos al azar a los paquetes enviados
+           --ttl <val>: Fijar el valor del campo time-to-live (TTL) de IP
+           --spoof-mac <dirección mac/prefijo/nombre de fabricante>: Falsificar la dirección MAC
+           --badsum: Enviar paquetes con una suma de comprobación TCP/UDP falsa
+         SALIDA:
+           -oN/-oX/-oS/-oG <file>: Guardar el sondeo en formato normal, XML,
+              s|<rIpt kIddi3 (n3n3b4n4n4), y Grepeable (para usar con grep(1), N. del T.),
+              respectivamente, al archivo indicado.
+           -oA <nombre_base>: Guardar en los tres formatos principales al mismo tiempo
+           -v: Aumentar el nivel de mensajes detallados (-vv para aumentar el efecto)
+           -d[nivel]: Fijar o incrementar el nivel de depuración (Tiene sentido hasta 9)
+           --packet-trace: Mostrar todos los paquetes enviados y recibidos
+           --iflist: Mostrar interfaces y rutas (para depurar)
+           --append-output: Agregar, en vez de sobreescribir, a los archivos indicados con -o.
+           --resume <archivo>: Retomar un análisis abortado/detenido
+           --stylesheet <ruta/URL>: Convertir la salida XML a HTML según la hoja de estilo
+               XSL indicada
+           --webxml: Referenciar a la hoja de estilo de Insecure.Org para tener un XML más portable
+           --no-stylesheet: No asociar la salida XML con ninguna hoja de estilos XSL
+         MISCELÁNEO:
+            -6: Habilitar análisis IPv6
+            -A: Habilita la detección de SO y de versión
+            --datadir <nombreDir>: Indicar la ubicación de los archivos de datos Nmap
+              personalizados.
+            --send-eth/--send-ip: Enviar paquetes utilizando tramas Ethernet o paquetes IP
+              "crudos"
+            --privileged: Asumir que el usuario tiene todos los privilegios
+            -V: Muestra el número de versión
+            -h: Muestra esta página resumen de la ayuda.
+         EJEMPLOS:
+            nmap -v -A scanme.nmap.org
+            nmap -v -sP 192.168.0.0/16 10.0.0.0/8
+            nmap -v -iR 10000 -P0 -p 80
+
+ESPECIFICACIÓN DE OBJETIVOS
+     Todo  lo  que  se escriba en la línea de parámetros de Nmap que no sea una
+     opción se considera una especificación de sistema objetivo.  El  caso  más
+     sencillo  es  la  indicación de sólo una IP, o nombre de sistema, para que
+     sea analizado.
+
+     Puede darse la situación en que uno desee analizar  una  red  completa  de
+     equipos  adyacentes. Nmap soporta el direccionamiento estilo CIDR para es‐
+     tos casos. Puede añadir /numBits a una dirección IP o  nombre  de  sistema
+     para  que  Nmap  sondee toda IP cuyos primeros numBits sean los mismos que
+     los de la  dirección  IP  o  nombre  de  sistema  indicado.  Por  ejemplo,
+     192.168.10.0/24 analizaría los 256 sistemas que existen entre la dirección
+     192.168.10.0 (que en binario se representa como 11000000 10101000 00001010
+     00000000)  y  la  dirección  192.168.10.255  (binario:  11000000  10101000
+     00001010 11111111), ambas inclusives. De hecho,  si  usa  192.168.10.40/24
+     obtendría  exactamente  el  mismo  resultado. En el caso del sistema scan‐
+     me.nmap.org que posee una dirección IP 205.217.153.62,  la  especificación
+     scanme.nmap.org/16  analizaría las 65.536 direcciones IP entre 205.217.0.0
+     y 205.217.255.255. La máscara mas pequeña permitida es /1, que  analizaría
+     media  Internet.  La más grande, /32, analizaría únicamente la IP o nombre
+     de sistema indicados porque todos los bits estarían fijos.
+
+     La notación CDIR es breve pero no siempre es  suficiemente  flexible.  Por
+     ejemplo,  puede querer sondear la red 192.168.0.0/16 pero omitir cualquier
+     IP que termine por .0 o por .255 ya que son habitualmente  direcciones  de
+     difusión.  Es posible hacer esto con Nmap mediante el direccionamiento por
+     octetos. En lugar de especificar una dirección IP normal puede especificar
+     una lista separada por comas de números o rangos  para  cada  octeto.  Por
+     ejemplo,  si utiliza 192.168.0-255.1-254 se omitirán todas las direcciones
+     del rango que terminen en .0 o .255. Los rangos no tienen  por  qué  estar
+     limitados   a   los   últimos   octetos.   Por   ejemplo,   si  especifica
+     0-255.0-255.13.37 se realizará un sondeo en todo Internet de las direccio‐
+     nes IP que terminan en 13.37. Este tipo de muestreo amplio puede ser  útil
+     para encuestas en Internet y con fines de investigación.
+
+     Sólo  puede  especificar direcciones IPv6 si utiliza su nombre IPv6 total‐
+     mente cualificado o su nombre de sistema. No se soporta el uso de  CIDR  o
+     rangos de octetos para IPv6 porque raramente son útiles.
+
+     Con  Nmap puede especificar múltiples sistemas en la línea de órdenes y no
+     tienen por qué ser del mismo  tipo.  Por  ejemplo,  la  orden  nmap  scan‐
+     me.nmap.org 192.168.0.0/16 10.0.0,1,3-7.0-255 hace lo que uno esperaría.
+
+     Aunque  habitualmente  se especifican los objetivos en la línea de órdenes
+     puede utilizar las siguientes opciones para controlar la selección de  ob‐
+     jetivos:
+
+     -iL <archivo_entrada> (Entrada de una lista)
+         Toma la especificación de objetivos del archivo archivo_entrada. Habi‐
+         tualmente  es  un  tanto molesto especificar una lista de sistemas muy
+         grande en la línea de órdenes, pero es algo que también uno quiere ha‐
+         cer. Por ejemplo, si tu servidor DHCP puede exportar un listado de las
+         10.000 direcciones entregadas IP que querría analizar. O tal vez quie‐
+         ra analizar todas las direcciones IP excepto esas mismas  direcciones,
+         para  así localizar sistemas que estén utilizando direcciones IP está‐
+         ticas sin autorización. Para sondear un número  elevado  de  objetivos
+         sólo  tiene  que generar la lista en un archivo, y entregárselo a Nmap
+         con la opción -iL. Las entradas de ese archivo pueden estar  en  cual‐
+         quiera  de los formatos aceptados por Nmap en la línea de órdenes (di‐
+         recciones IP, nombres de sistema, CIDR, IPv6 o rangos de octeto). Cada
+         elemento debe estar separado por uno o más  espacios,  tabuladores,  o
+         por líneas. Si quiere leer el archivo de la entrada estándar puede es‐
+         pecificar un guión (-) como nombre de archivo.
+
+     -iR <cant. sistemas> (Elegir objetivos al azar)
+         Cuando se quieren realizar encuestas que cubran toda Internet uno pue‐
+         de  querer elegir objetivos al azar. La opción cant. sistemas indica a
+         Nmap cuántas direcciones IP debe generar aleatoriamente. Se filtran de
+         forma automática las direcciones no deseables, incluyendo  las  direc‐
+         ciones  privadas,  de  multicast o direccionamiento no asignado. Si se
+         utiliza el valor 0, Nmap realizará un análisis que no  acabará  nunca.
+         Hay  que tener en cuenta que a algunos administradores de red puede no
+         gustarle que les analicen sus redes, y pueden llegar a quejarse  ¡Uti‐
+         lice  esta  opción  bajo  su propia responsabilidad! Si está realmente
+         aburrido un día de tarde lluviosa, puede intentar la  orden  nmap  -sS
+         -PS80 -iR 0 -p 80 para encontrar servidores web al azar para navegar.
+
+     --exclude <equipo1[,equipo2][,equipo3],...> (Excluir equipo o redes)
+         Indica  con  una  lista separada por comas los objetivos que deben ex‐
+         cluirse del análisis. Se excluirán aunque se encuentren dentro  de  un
+         rango especificado en la línea de órdenes. La lista que se indica uti‐
+         liza  la  sintaxis normal de Nmap, por lo que puede incluir nombres de
+         equipo, rangos de red CIDR, rangos de octeto, etc. Esto puede ser útil
+         cuando la red a analizar tiene objetivos que no se deben  tocar,  como
+         puedan  ser servidores de misión crítica, que pueden reaccionar adver‐
+         samente a un análisis de puertos, o si la red incluye  subredes  admi‐
+         nistradas por otras personas.
+
+     --excludefile <archivo> (Excluir desde una Lista)
+         Al  igual  que --exclude, esta función permite excluir objetivos, pero
+         en lugar de utilizar la línea de órdenes toma el listado de un  archi‐
+         vo, que utiliza la misma sintaxis que la opción -iL.
+
+DESCUBRIENDO SISTEMAS
+     Uno  de los primeros pasos en cualquier misión de reconocimiento de red es
+     el de reducir un (muchas veces enorme) conjunto de rangos  de  direcciones
+     IP en una lista de equipos activos o interesantes. Analizar cada puerto de
+     cada una de las direcciones IP es lento, y usualmente innecesario. Por su‐
+     puesto,  lo que hace a un sistema interesante depende ampliamente del pro‐
+     pósito del análisis. Los administradores de red pueden interesarse sólo en
+     equipos que estén ejecutando un cierto servicio, mientras que los  audito‐
+     res  de seguridad pueden interesarse en todos y cada uno de los dispositi‐
+     vos que tengan una dirección IP. Un administrador  puede  sentirse  cómodo
+     con obtener un listado de equipos en su red interna mediante un ping ICMP,
+     mientras  que un consultor en seguridad realizando un ataque externo puede
+     llegar a utilizar un conjunto de docenas de sondas en su intento  de  sal‐
+     tarse las restricciones de los cortafuegos.
+
+     Siendo  tan  diversas  las necesidades de descubrimiento de sistemas, Nmap
+     ofrece una gran variedad de opciones para personalizar las técnicas utili‐
+     zadas. Al descubrimiento de sistemas («Host Discovery») se lo suele llamar
+     sondeo ping, pero va más allá de la simple solicitud ICMP echo-request  de
+     los  paquetes  asociados al querido y nunca bien ponderado ping. Los usua‐
+     rios pueden evitar el paso de ping utilizando un sondeo de lista  (-sL)  o
+     deshabilitando el ping (-P0), o enviando combinaciones arbitrarias de son‐
+     das  TCP SYN/ACK, UDP e ICMP a múltiples puertos de la red remota. El pro‐
+     pósito de estas sondas es el de solicitar respuestas  que  demuestren  que
+     una  dirección IP se encuentra activa (está siendo utilizada por un equipo
+     o dispositivo de red). En varias redes solo un pequeño porcentaje  de  di‐
+     recciones  IP se encuentran activos en cierto momento. Esto es particular‐
+     mente común en las redes basadas en direccionamiento privado RFC1918, como
+     la 10.0.0.0/8. Dicha red tiene más de 16 millones de direcciones IP,  pero
+     la  he  visto  siendo utilizada por empresas con menos de mil máquinas. El
+     descubrimiento de sistemas puede encontrar dichas maquinas en un rango tan
+     grande como el indicado.
+
+     Si no se proveen opciones de descurbrimiento de sistemas,  Nmap  envía  un
+     paquete TCP ACK al puerto 80 y un ICMP Echo Request a cada máquina objeti‐
+     vo.  Una  excepción a este comportamiento es cuando se utiliza un análisis
+     ARP, para los objetivos que se encuentren en la red Ethernet  local.  Para
+     usuarios de shell UNIX que no posean privilegios, un paquete SYN es envia‐
+     do en vez del ACK, utilizando la llamada al sistema connect(). Estos valo‐
+     res  por omisión son el equivalente a las opciones -PA -PE. Este descubri‐
+     miento de sistemas es generalmente suficiente cuando se analizan redes lo‐
+     cales, pero para auditorías de seguridad se recomienda utilizar un conjun‐
+     to más completo de sondas de descubrimiento.
+
+     Las opciones -P* (que permiten seleccionar los tipos de ping) pueden  com‐
+     binarse. Puede aumentar sus probabilidades de penetrar cortafuegos estric‐
+     tos enviando muchos tipos de sondas utilizando diferentes puertos o bande‐
+     ras TCP y códigos ICMP. Recuerde que el ARP discovery (-PR) se realiza por
+     omisión contra objetivos de la red Ethernet local incluso si se especifica
+     otra de las opciones -P*, porque es generalmente más rápido y efectivo.
+
+     Las siguientes opciones controlan el descubrimiento de sistemas.
+
+     -sL (Sondeo de lista)
+         El  sondeo  de  lista es un tipo de descubrimiento de sistemas que tan
+         solo lista cada equipo de la/s red/es especificada/s, sin  enviar  pa‐
+         quetes de ningún tipo a los objetivos. Por omisión, Nmap va a realizar
+         una  resolución  inversa DNS en los equipos, para obtener sus nombres.
+         Es sorprendente cuanta información útil se puede obtener del nombre de
+         un sistema. Por ejemplo fw.chi.playboy.com es  el  cortafuegos  de  la
+         oficina  en  Chicago de Playboy Enterprises. Adicionalmente, al final,
+         Nmap reporta el número total de direcciones IP. El sondeo de lista  es
+         una  buena  forma  de asegurarse de que tenemos las direcciones IP co‐
+         rrectas de nuestros objetivos. Si se encontraran  nombres  de  dominio
+         que  no  reconoces,  vale  la pena investigar un poco más, para evitar
+         realizar un análisis de la red de la empresa equivocada.
+
+         Ya que la idea es simplemente emitir un listado de los sistemas  obje‐
+         tivo,  las  opciones  de mayor nivel de funcionalidad como análisis de
+         puertos, detección de sistema operativo, o  análisis  ping  no  pueden
+         combinarse con este sondeo. Si desea deshabilitar el análisis ping aún
+         realizando dicha funcionalidad de mayor nivel, compruebe la documenta‐
+         ción de la opción -P0.
+
+     -sP (Sondeo ping)
+         Esta  opción le indica a Nmap que únicamente realice descubrimiento de
+         sistemas mediante un sondeo ping, y que luego emita un listado de  los
+         equipos que respondieron al mismo. No se realizan más sondeos (como un
+         análisis  de  puertos  o detección de sistema operativo). A diferencia
+         del sondeo de lista, el análisis ping es intrusivo, ya que  envía  pa‐
+         quetes a los objetivos, pero es usualmente utilizado con el mismo pro‐
+         pósito.  Permite un reconocimiento liviano de la red objetivo sin lla‐
+         mar mucho la atención. El saber cuántos equipos se encuentran  activos
+         es de mayor valor para los atacantes que el listado de cada una de las
+         IP y nombres proporcionado por el sondeo de lista.
+
+         De  la  misma  forma, los administradores de sistemas suelen encontrar
+         valiosa esta opción. Puede ser fácilmente utilizada para  contabilizar
+         las  máquinas disponibles en una red, o monitorizar servidores. A esto
+         se lo suele llamar barrido ping, y es más fiable que hacer ping  a  la
+         dirección de broadcast, ya que algunos equipos no responden a ese tipo
+         de consultas.
+
+         La  opción  -sP  envía  una  solicitud de eco ICMP y un paquete TCP al
+         puerto 80 por omisión. Cuando un usuario sin privilegios ejecuta  Nmap
+         se envía un paquete SYN (utilizando la llamada connect()) al puerto 80
+         del  objetivo. Cuando un usuario privilegiado intenta analizar objeti‐
+         vos en la red Ethernet local se utilizan solicitudes ARP  (-PR)  a  no
+         ser que se especifique la opción --send-ip.
+
+         La  opción -sP puede combinarse con cualquiera de las opciones de son‐
+         das de descubrimiento (las opciones -P*, excepto -P0) para disponer de
+         mayor flexibilidad. Si se utilizan cualquiera de las opciones de  son‐
+         das  de  descubrimiento  y número de puerto, se ignoran las sondas por
+         omisión (ACK y solicitud de eco ICMP). Se  recomienda  utilizar  estas
+         técnicas  si hay un cortafuegos con un filtrado estricto entre el sis‐
+         tema que ejecuta Nmap y la red objetivo. Si no se hace así pueden lle‐
+         gar a pasarse por alto ciertos equipos, ya que el cortafuegos anularía
+         las sondas o las respuestas a las mismas.
+
+     -P0 (No realizar ping)
+         Con esta opción, Nmap no realiza la etapa de descubrimiento. Bajo cir‐
+         cunstancias normales, Nmap utiliza dicha etapa para determinar qué má‐
+         quinas se encuentran activas para hacer un análisis más agresivo.  Por
+         omisión, Nmap sólo realiza ese tipo de sondeos, como análisis de puer‐
+         tos,  detección  de  versión o de sistema operativo contra los equipos
+         que se están «vivos». Si se deshabilita el descubrimiento de  sistemas
+         con  la  opción  -P0 entonces Nmap utilizará las funciones de análisis
+         solicitadas contra todas las direcciones IP especificadas. Por lo tan‐
+         to, si se especifica una red del tamaño de una clase B cuyo espacio de
+         direccionamiento es de 16 bits, en la línea de órdenes,  se  analizará
+         cada  una  de las 65.536 direcciones IP. El segundo carácter en la op‐
+         ción -P0 es un cero, y no la letra O. Al igual que con  el  sondeo  de
+         lista,  se evita el descubrimiento apropiado de sistemas, pero, en vez
+         de detenerse y emitir un listado de objetivos, Nmap continúa y realiza
+         las funciones solicitadas como si cada IP objetivo se encontrara acti‐
+         va.
+
+     -PS [lista de puertos] (Ping TCP SYN)
+         Esta opción envía un paquete TCP vacío con la bandera SYN  puesta.  El
+         puerto  destino por omisión es el 80 (se puede configurar en tiempo de
+         compilación cambiando el valor de DEFAULT_TCP_PROBE_PORT  en  nmap.h),
+         pero  se puede añadir un puerto alternativo como parámetro. También se
+         puede especificar una lista de  puertos  separados  por  comas  (p.ej.
+         -PS22,23,25,80,113,1050,35000). Si hace esto se enviarán sondas en pa‐
+         ralelo a cada uno de los puertos.
+
+         La  bandera SYN indica al sistema remoto que quiere establecer una co‐
+         nexión. Normalmente, si el puerto destino está cerrado se recibirá  un
+         paquete  RST (de «reset»). Si el puerto está abierto entonces el obje‐
+         tivo responderá con el segundo paso del saludo en tres pasos TCP  res‐
+         pondiendo con un paquete TCP SYN/ACK. El sistema donde se ejecuta Nmap
+         romperá  la conexión que se está estableciendo enviando un paquete RST
+         en lugar de enviar el paquete ACK que completaría el saludo TCP.  Nmap
+         no  envía  este paquete, sino que lo envía el núcleo del sistema donde
+         se ejecuta Nmap respondiendo al paquete SYN/ACK que no esperaba.
+
+         A Nmap no le importa si el puerto está abierto o cerrado.  Si,  tal  y
+         como se acaba de describir, llega una respuesta RST ó SYN/ACK entonces
+         Nmap sabrá que el sistema está disponible y responde.
+
+         En sistemas UNIX, generalmente sólo el usuario privilegiado root puede
+         enviar  paquetes  TCP crudos. Los usuarios no privilegiados tienen una
+         forma de evitar esta restricción  utilizando  la  llamada  al  sistema
+         «connect()» contra el puerto destino. Esto hace que se envíe el paque‐
+         te  SYN  al  sistema, para establecer la conexión. Si la llamada «con‐
+         nect()» devuelve un resultado de éxito rápidamente o un fallo ECONNRE‐
+         FUSED entonces se puede deducir que la pila TCP que tiene bajo ésta ha
+         recibido un SYN/ACK o un RST y que puede marcar el sistema como dispo‐
+         nible. El sistema se puede marcar como no disponible si el intento  de
+         conexión  se  mantiene parado hasta que vence un temporizador. Esta es
+         también la forma en la que se gestiona esto en conexiones IPv6 ya  que
+         Nmap aún no puede crear paquetes IPv6 crudos.
+
+     -PA [lista de puertos] (Ping TCP ACK)
+         El ping TCP ACK es muy parecido al ping SYN que se acaba de tratar. La
+         diferencia  es que en este caso se envía un paquete con la bandera ACK
+         en lugar de la SYN. Este paquete indica que se han recibido  datos  en
+         una  conexión TCP establecida, pero se envían sabiendo que la conexión
+         no existe. En este caso los sistemas deberían responder con un paquete
+         RST, lo que sirve para determinar que están vivos.
+
+         La opción -PA utiliza el mismo puerto por omisión que la sonda SYN (el
+         puerto 80) y también puede tomar una lista de puertos  destino  en  el
+         mismo  formato. Si un usuario sin privilegios intenta hacer esto, o se
+         especifica un objetivo IPv6, se utiliza el procedimiento descrito  an‐
+         teriormente.  Aunque en este caso el procedimiento no es perfecto por‐
+         que la llamada «connect()» enviará un paquete SYN en lugar de un ACK.
+
+         Se ofrecen tanto mecanismos de sondeo con ping SYN y ACK para  maximi‐
+         zar las posibilidades de atravesar cortafuegos. Muchos administradores
+         configuran los enrutadores y algunos cortafuegos sencillos para que se
+         bloqueen  los paquetes SYN salvo para aquellos destinados a los servi‐
+         cios públicos, como pudieran ser el servidor web o el servidor de  co‐
+         rreo  de  la organización. Esto evita que se realicen otras conexiones
+         entrantes al mismo tiempo que permite a los usuarios realizar conexio‐
+         nes salientes a Internet. Este acercamiento de  filtrado  sin  estados
+         toma  pocos recursos de los cortafuegos/enrutadores y está ampliamente
+         soportado por filtros hardware y software. El programa de  cortafuegos
+         Netfilter/iptables  de  Linux  ofrece la opción --syn para implementar
+         este acercamiento sin estados. Cuando se han  implementado  reglas  de
+         filtrado  como  éstas  es  posible que se bloqueen las sondas ping SYN
+         (-PS) cuando éstas se envíen a un puerto cerrado. Sin embargo, en  es‐
+         tos  casos,  las  sondas ACK podrían saltarse las reglas y llegar a su
+         destino.
+
+         Otros tipos de cortafuegos comunes utilizan  reglas  con  estados  que
+         descartan  paquetes no esperados. Esta funcionalidad se encontraba an‐
+         tes fundamentalmente en los cortafuegos de gama alta pero se ha  hecho
+         cada vez más común. El sistema Netfilter/iptables de Linux soporta es‐
+         ta  posibilidad  a través de la opción --state, que hace categorías de
+         paquetes en base a su estado de conexión. En  estos  sistemas  es  más
+         probable  que funcione una sonda SYN, dado que los paquetes ACK no es‐
+         perados se reconocen como falsos y se descartan. Una solución  a  este
+         dilema  es  enviar  sondas SYN y ACK especificando tanto la opción -PS
+         como -PA.
+
+     -PU [lista de puertos] (Ping UDP)
+         El ping UDP es otra opción para descubrir sistemas. Esta opción  envía
+         un  paquete  UDP  vacío (salvo que se especifique --data-length) a los
+         puertos indicados. La lista de puertos se debe dar en el mismo formato
+         que se ha indicado anteriormente para las opciones -PS y -PA .  Si  no
+         se especifica ningún puerto se utiliza el puerto 31338 por omisión. Se
+         puede  configurar  este  puerto  por omisión en el momento de compilar
+         cambiando DEFAULT_UDP_PROBE_PORT en nmap.h. Se utiliza un puerto  alto
+         y  poco  común  por omisión porque no es deseable enviar este sondeo a
+         otro tipo de puertos.
+
+         La sonda UDP debería generar un paquete ICMP de puerto  no  alcanzable
+         si  da  contra  un puerto cerrado en el equipo objetivo. Si llega éste
+         entonces Nmap puede identificar ese sistema como  vivo  y  alcanzable.
+         Otros errores ICMP, como el de sistema o red inalcanzables o TTL exce‐
+         dido  indican un sistema que está muerto o que no es alcanzable. Si no
+         llega ninguna respuesta también se entiende que  el  sistema  no  está
+         disponible.  Si  se alcanza un puerto abierto la mayoría de los servi‐
+         cios simplemente descartarán el paquete vacío y no devolverán  ninguna
+         respuesta.  Ésta  es la razón por la que se utiliza el puerto por omi‐
+         sión 31338 ya que es poco probable que esté utilizándose. Algunos ser‐
+         vicios, como chargen, responderán con un paquete UDP vacío lo que ayu‐
+         da a Nmap a determinar que el sistema está disponible.
+
+         La principal ventaja de este tipo de sondeos es que atraviesan  corta‐
+         fuegos  y  filtros que sólo analizan TCP. Yo, por ejemplo, una vez fui
+         propietario de un encaminador de banda ancha inalámbrico BEFW11S4.  El
+         interfaz  externo  de  este dispositivo filtraba por omisión todos los
+         puertos TCP, pero las sondas UDP podían generar mensajes de puerto  no
+         alcanzable y permitían detectar al dispositivo.
+
+     -PE; -PP; -PM (Tipos de ping ICMP)
+         Nmap  puede  enviar  los  paquetes estándar que envía el programa ping
+         además de los tipos de descubrimiento de equipos con TCP y  UDP.  Nmap
+         envía paquetes ICMP tipo 7 («echo request») a las direcciones IP obje‐
+         tivos  y  espera  recibir un tipo 0 («Echo Reply») de los sistemas que
+         estén disponibles. Lamentablemente para los exploradores de redes, mu‐
+         chos sistemas y cortafuegos ahora bloquean esos paquetes en  lugar  de
+         responder  como  requiere  el estándar RFC 1122[4]. Por ésta razón los
+         sondeos que sólo utilizan el protocolo ICMP no son  muy  fiables  para
+         analizar sistemas desconocidos en Internet. Aunque pueda ser una forma
+         eficiente  y  práctica  de hacerlo para administradores que tengan que
+         monitorizar una red interna. Utilice la opción -PE para  activar  este
+         comportamiento de solicitud de eco.
+
+         Nmap  no hace sólo ésto, aunque la solicitud eco es la consulta están‐
+         dar de ping ICMP. El estándar ICMP (RFC 792[5]) también específica so‐
+         licitudes de huellas de tiempo, de información y de  máscara  de  red,
+         que  corresponden  con los códigos 13, 15 y 17 respectivamente. Aunque
+         el objetivo de estas solicitudes es obtener la máscara de red o  fecha
+         actual  de  un sistema también pueden utilizarse para descubrir siste‐
+         mas. Un sistema que responde es por que está vivo y  disponible.  Nmap
+         no  implementa  los paquetes de solicitud de información en sí, ya que
+         no están muy soportados. El estándar RFC 1122 insiste en que “un equi‐
+         po NO DEBE implementar estos mensajes”. Las  consultas  de  huella  de
+         tiempo  y  máscara de red se pueden enviar con las opciones -PP y -PM,
+         respectivamente. Si se recibe una respuesta de huella de tiempo (códi‐
+         go ICMP 14) o de máscara de red (código 18) entonces es que el sistema
+         está disponible. Estas dos consultas pueden ser útiles cuando los  ad‐
+         ministradores bloquean los paquetes de consulta eco explícitamente pe‐
+         ro  se  olvidan  de que se pueden utilizar otras consultas ICMP con el
+         mismo fin.
+
+     -PR (Ping ARP)
+         Una de las formas de uso más comunes de Nmap es el sondeo de  una  red
+         de  área local Ethernet. En la mayoría de las redes locales hay muchas
+         direcciones IP sin usar en un momento determinado. Esto es  así  espe‐
+         cialmente en las que utilizan rangos de direcciones privadas definidas
+         en  el  RFC1918.  Cuando Nmap intenta enviar un paquete IP crudo, como
+         pudiera ser una solicitud de eco ICMP, el sistema operativo  debe  de‐
+         terminar  primero  la dirección (ARP) correspondiente a la IP objetivo
+         para poder dirigirse a ella en la trama Ethernet. Esto es habitualmen‐
+         te un proceso lento y problemático, dado que los  sistemas  operativos
+         no  se escribieron pensando en que tendrían que hacer millones de con‐
+         sultas ARP contra sistemas no disponibles en un corto periodo de tiem‐
+         po.
+
+         El sondeo ARP hace que sea Nmap y su algoritmo optimizado  el  que  se
+         encargue  de las solicitudes ARP. Si recibe una respuesta, no se tiene
+         ni que preocupar de los paquetes basados en IP dado que ya sabe que el
+         sistema está vivo. Esto hace que el sondeo ARP sea mucho más rápido  y
+         fiable  que los sondeos basados en IP. Por ello se utiliza por omisión
+         cuando se analizan sistemas Ethernet si Nmap detecta que están  en  la
+         red  local.  Nmap utiliza ARP para objetivos en la misma red local aún
+         cuando se utilicen distintos tipos de ping (como -PE  o  -PS).  Si  no
+         quiere hacer un sondeo ARP tiene que especificar la opción --send-ip.
+
+     -n (No realizar resolución de nombres)
+         Le indica a Nmap que nunca debe realizar resolución DNS inversa de las
+         direcciones  IP activas que encuentre. Ya que DNS es generalmente len‐
+         to, esto acelera un poco las cosas.
+
+     -R (Realizar resolución de nombres con todos los objetivos)
+         Le indica a Nmap que deberá realizar siempre la resolución DNS inversa
+         de las direcciones IP objetivo. Normalmente se realiza esto sólo si se
+         descubre que el objetivo se encuentra vivo.
+
+     --system-dns (Utilizar resolución DNS del sistema)
+         Por omisión, Nmap resuelve direcciones IP por si  mismo  enviando  las
+         consultas  directamente a los servidores de nombres configurados en el
+         sistema, y luego espera las respuestas. Varias  solicitudes  (general‐
+         mente docenas) son realizadas en paralelo para mejorar el rendimiento.
+         Especifica  esta opción si desea que sí utilice la resolución del sis‐
+         tema (una IP por vez utilizando la llamada getnameinfo()). Este método
+         es más lento y raramente útil, a no ser que hubiera un error en el có‐
+         digo DNS de Nmap (por favor, notifíquelo si ese fuera el  caso).  Éste
+         es el método por omisión para los sondeos IPv6.
+
+     --dns-servers <servidor1[,servidor2],...>  (Servidores a utilizar para las
+     consultas DNS)
+         Nmap  generalmente  determina  los  servidores  DNS  de su archivo re‐
+         solv.conf (UNIX) o del registro (Win32). Puede  utilizar  esta  opción
+         para  especificar sus propios servidores. Esta opción no se utiliza si
+         utiliza la opción --system-dns o está realizando un  sondeo  IPv6.  La
+         resolución  a  través de más de un servidor de DNS es generalmente más
+         rápida que la consulta a uno solo.
+
+INTRODUCCIÓN AL ANÁLISIS DE PUERTOS
+     Nmap comenzó como un analizador de puertos eficiente, aunque ha  aumentado
+     su  funcionalidad  a  través  de los años, aquella sigue siendo su función
+     primaria. La sencilla orden nmap objetivo analiza más de 1660 puertos  TCP
+     del  equipo  objetivo.  Aunque muchos analizadores de puertos han agrupado
+     tradicionalmente los puertos en dos estados: abierto o  cerrado,  Nmap  es
+     mucho más descriptivo. Se dividen a los puertos en seis estados distintos:
+     abierto,  cerrado, filtrado, no filtrado, abierto|filtrado, o cerrado|fil‐
+     trado.
+
+     Estos estados no son propiedades intrínsecas del puerto en sí,  pero  des‐
+     criben  como los ve Nmap. Por ejemplo, un análisis con Nmap desde la misma
+     red en la que se encuentra el objetivo puede mostrar el puerto 135/tcp co‐
+     mo abierto, mientras que un análisis realizado al mismo tiempo y  con  las
+     mismas opciones, pero desde Internet, puede presentarlo como filtrado.
+
+     Los seis estados de un puerto, según Nmap
+
+     abierto
+         Una aplicación acepta conexiones TCP o paquetes UDP en este puerto. El
+         encontrar  esta  clase de puertos es generalmente el objetivo primario
+         de realizar un sondeo de puertos. Las personas orientadas a la seguri‐
+         dad saben que cada puerto abierto es un vector de ataque. Los  atacan‐
+         tes  y las personas que realizan pruebas de intrusión intentan aprove‐
+         char puertos abiertos, por lo que los administradores intentan cerrar‐
+         los, o protegerlos con cortafuegos, pero sin que los usuarios  legíti‐
+         mos  pierdan  acceso al servicio. Los puertos abiertos también son in‐
+         teresantes en sondeos que no están relacionados con la seguridad  por‐
+         que indican qué servicios están disponibles para ser utilizados en una
+         red.
+
+     cerrado
+         Un  puerto  cerrado  es  accesible:  recibe y responde a las sondas de
+         Nmap, pero no tiene una aplicación escuchando en él. Pueden ser útiles
+         para determinar si un equipo está activo en cierta dirección  IP  (me‐
+         diante descubrimiento de sistemas, o sondeo ping), y es parte del pro‐
+         ceso  de detección de sistema operativo. Como los puertos cerrados son
+         alcanzables, o sea, no se encuentran filtrados, puede merecer la  pena
+         analizarlos pasado un tiempo, en caso de que alguno se abra. Los admi‐
+         nistradores  pueden  querer  considerar  bloquear estos puertos con un
+         cortafuegos. Si se bloquean aparecerían filtrados, como se  discute  a
+         continuación.
+
+     filtrado
+         Nmap  no  puede determinar si el puerto se encuentra abierto porque un
+         filtrado de paquetes previene que sus sondas alcancen  el  puerto.  El
+         filtrado  puede provenir de un dispositivo de cortafuegos dedicado, de
+         las reglas de un enrutador, o por una aplicación de cortafuegos insta‐
+         lada en el propio equipo. Estos puertos suelen frustrar a los  atacan‐
+         tes,  porque  proporcionan muy poca información. A veces responden con
+         mensajes de error ICMP del tipo 3, código  13  (destino  inalcanzable:
+         comunicación prohibida por administradores), pero los filtros que sen‐
+         cillamente  descartan  las sondas sin responder son mucho más comunes.
+         Esto fuerza a Nmap a reintentar varias veces, considerando que la son‐
+         da pueda haberse descartado por congestión en la red en vez de haberse
+         filtrado. Esto ralentiza drásticamente los sondeos.
+
+     no filtrado
+         Este estado indica que el puerto es accesible, pero que Nmap no  puede
+         determinar si se encuentra abierto o cerrado. Solamente el sondeo ACK,
+         utilizado  para  determinar  las reglas de un cortafuegos, clasifica a
+         los puertos según este estado. El analizar puertos  no  filtrados  con
+         otros tipos de análisis, como el sondeo Window, SYN o FIN, pueden ayu‐
+         dar a determinar si el puerto se encuentra abierto.
+
+     abierto|filtrado
+         Nmap  marca a los puertos en este estado cuando no puede determinar si
+         el puerto se encuentra abierto o filtrado. Esto ocurre para  tipos  de
+         análisis  donde no responden los puertos abiertos. La ausencia de res‐
+         puesta puede también significar que un filtro de paquetes ha descarta‐
+         do la sonda, o que se elimina cualquier respuesta  asociada.  De  esta
+         forma,  Nmap  no  puede  saber  con  certeza si el puerto se encuentra
+         abierto o filtrado. Los sondeos UDP, protocolo IP, FIN,  Null  y  Xmas
+         clasifican a los puertos de esta manera.
+
+     cerrado|filtrado
+         Este estado se utiliza cuando Nmap no puede determinar si un puerto se
+         encuentra  cerrado  o filtrado, y puede aparecer aparecer sólo durante
+         un sondeo IPID pasivo.
+
+TÉCNICAS DE SONDEO DE PUERTOS
+     Cuando intento realizar un arreglo de mi coche, siendo novato,  puedo  pa‐
+     sarme  horas intentando utilizar mis herramientas rudimentarias (martillo,
+     cinta aislante, llave inglesa, etc.). Cuando fallo miserablemente y  llevo
+     mi coche antiguo en grúa al taller a un mecánico de verdad siempre pasa lo
+     mismo:  busca  en  su gran cajón de herramientas hasta que saca una herra‐
+     mienta que hace que la tarea se haga sin  esfuerzo.  El  arte  de  sondear
+     puertos  es parecido. Los expertos conocen docenas de técnicas de sondeo y
+     eligen la más apropiada (o una combinación de éstas) para la tarea que es‐
+     tán realizando. Los usuarios sin experiencia y los "script  kiddies",  sin
+     embargo,  intentan  resolver  cada problema con el sondeo SYN por omisión.
+     Dado que Nmap es libre, la única barrera que existe para ser un experto en
+     el sondeo de puertos es el conocimiento. Esto es mucho mejor que el  mundo
+     del  automóvil,  donde puedes llegar a saber que necesitas un compresor de
+     tuerca, pero tendrás que pagar mil dolares por él.
+
+     La mayoría de los distintos tipos de sondeo  disponibles  sólo  los  puede
+     llevar a cabo un usuario privilegiado. Esto es debido a que envían y reci‐
+     ben paquetes en crudo, lo que hace necesario tener acceso como administra‐
+     dor  (root) en la mayoría de los sistemas UNIX. En los entornos Windows es
+     recomendable utilizar una cuenta de administrador, aunque Nmap algunas ve‐
+     ces funciona para usuarios no privilegiados en aquellas plataformas  donde
+     ya se haya instalado WinPcap. La necesidad de privilegios como usuario ad‐
+     ministrador  era  una  limitación importante cuando se empezó a distribuir
+     Nmap en 1997, ya que muchos usuarios sólo tenían acceso a cuentas  compar‐
+     tidas en sistemas como usuarios normales. Ahora, las cosas son muy distin‐
+     tas.  Los  ordenadores son más baratos, hay más personas que tienen acceso
+     permanente a Internet, y los sistemas UNIX (incluyendo Linux y MAC  OS  X)
+     son  más  comunes. También se dispone de una versión para Windows de Nmap,
+     lo que permite que se ejecute en más escritorios. Por todas estas razones,
+     cada vez es menos necesario ejecutar Nmap utilizando  cuentas  de  sistema
+     compartidas.  Esto es bueno, porque las opciones que requieren de más pri‐
+     vilegios hacen que Nmap sea más potente y flexible.
+
+     Aunque Nmap intenta generar resultados precisos, hay que tener  en  cuenta
+     que  estos resultados se basan en los paquetes que devuelve el sistema ob‐
+     jetivo (o los cortafuegos que están delante de éstos). Estos sistemas pue‐
+     den no ser fiables y envíar respuestas cuyo objetivo sea confundir a Nmap.
+     Son aún más comunes los sistemas que no cumplen con  los  estándares  RFC,
+     que  no  responden  como  deberían a las sondas de Nmap. Son especialmente
+     susceptibles a este problema los sondeos FIN, Null  y  Xmas.  Hay  algunos
+     problemas  específicos  a  algunos tipos de sondeos que se discuten en las
+     entradas dedicadas a sondeos concretos.
+
+     Esta sección documenta las aproximadamente doce  técnicas  de  sondeos  de
+     puertos  que  soporta  Nmap. Sólo puede utilizarse un método en un momento
+     concreto, salvo por el sondeo UDP (-sU) que puede combinarse con cualquie‐
+     ra de los sondeos TCP. Para que sea fácil de recordar, las opciones de los
+     sondeos de puertos son del estilo -sC, donde C es una letra característica
+     del nombre del sondeo, habitualmente la primera. La única excepción a esta
+     regla es la opción obsoleta de sondeo FTP rebotado (-b). Nmap hace un son‐
+     deo SYN por omisión, aunque lo cambia a un sondeo Connect() si el  usuario
+     no  tiene  los  suficientes privilegios para enviar paquetes en crudo (re‐
+     quiere acceso de administrador en UNIX) o si  se  especificaron  objetivos
+     IPv6. De los sondeos que se listan en esta sección los usuarios sin privi‐
+     legios sólo pueden ejecutar los sondeos Connect() o de rebote FTP.
+
+     -sS (sondeo TCP SYN)
+         El  sondeo SYN es el utilizado por omisión y el más popular por buenas
+         razones. Puede realizarse rápidamente, sondeando miles de puertos  por
+         segundo  en una red rápida en la que no existan cortafuegos. El sondeo
+         SYN es relativamente sigiloso y poco molesto, ya que no llega  a  com‐
+         pletar  las conexiones TCP. También funciona contra cualquier pila TCP
+         en lugar de depender de la idiosincrasia específica de una  plataforma
+         concreta,  al  contrario  de  lo  que  pasa  con  los  sondeos de Nmap
+         Fin/Null/Xmas, Maimon o pasivo. También muestra una clara y fiable di‐
+         ferenciación entre los estados abierto, cerrado, y filtrado.
+
+         A esta técnica se la conoce habitualmente como sondeo  medio  abierto,
+         porque  no se llega a abrir una conexión TCP completa. Se envía un pa‐
+         quete SYN, como si se fuera a abrir una conexión real y después se es‐
+         pera una respuesta. Si se recibe un paquete SYN/ACK esto indica que el
+         puerto está en escucha (abierto), mientras que si  se  recibe  un  RST
+         (reset) indica que no hay nada escuchando en el puerto. Si no se reci‐
+         be  ninguna  respuesta después de realizar algunas retransmisiones en‐
+         tonces el puerto se marca como filtrado. También se  marca  el  puerto
+         como  filtrado  si se recibe un error de tipo ICMP no alcanzable (tipo
+         3, códigos 1,2, 3, 9, 10, ó 13).
+
+     -sT (sondeo TCP connect())
+         El sondeo TCP Connect() es el sondeo TCP por omisión cuando no se pue‐
+         de utilizar el sondeo SYN. Esto sucede, por ejemplo, cuando el usuario
+         no tiene privilegios para enviar paquetes en crudo o cuando  se  están
+         sondeando redes IPv6. Nmap le pide al sistema operativo subyacente que
+         establezcan una conexión con el sistema objetivo en el puerto indicado
+         utilizando la llamada del sistema connect(), a diferencia de otros ti‐
+         pos de sondeo, que escriben los paquetes a bajo nivel. Ésta es la mis‐
+         ma  llamada del sistema de alto nivel que la mayoría de las aplicacio‐
+         nes de red, como los navegadores web o los clientes P2P, utilizan para
+         establecer una conexión. Esta llamada es parte del interfaz de progra‐
+         mación conocido como la API de conectores de Berkeley. También, en lu‐
+         gar de leer las respuestas directamente de la línea, Nmap utiliza esta
+         API para obtener la información de estado de cada intento de conexión.
+
+         Generalmente es mejor utilizar un sondeo SYN, si éste está disponible.
+         Nmap tiene menos control sobre la llamada de alto nivel Connect()  que
+         cuando utiliza paquetes en crudo, lo que hace que sea menos eficiente.
+         La  llamada  al sistema completa las conexiones para abrir los puertos
+         objetivo, en lugar de realizar el reseteo de la conexión medio abierta
+         como hace el sondeo SYN. Esto significa que se tarda más tiempo y  son
+         necesarios más paquetes para obtener la información, pero también sig‐
+         nifica que los sistemas objetivos van a registrar probablemente la co‐
+         nexión.  Un IDS decente detectará cualquiera de los dos, pero la mayo‐
+         ría de los equipos no tienen este tipo de sistemas de alarma. Sin  em‐
+         bargo,  muchos  servicios de los sistemas UNIX habituales añadirán una
+         nota en el syslog, y algunas veces con un mensaje  de  error  extraño,
+         dado  que Nmap realiza la conexión y luego la cierra sin enviar ningún
+         dato. Los servicios realmente patéticos morirán cuando ésto pasa, aun‐
+         que esto no es habitual. Un administrador que vea muchos  intentos  de
+         conexión  en  sus  registros que provengan de un único sistema debería
+         saber que ha sido sondeado con este método.
+
+     -sU (sondeos UDP)
+         Aunque la mayoría de los servicios más habituales en Internet utilizan
+         el protocolo TCP, los servicios UDP[6] también son muy  comunes.  Tres
+         de los más comunes son los servicios DNS, SNMP, y DHCP (puertos regis‐
+         trados  53,  161/162, y 67/68 respectivamente). Dado que el sondeo UDP
+         es generalmente más lento y más difícil que TCP, algunos auditores  de
+         seguridad  ignoran estos puertos. Esto es un error, porque es muy fre‐
+         cuente encontrarse servicios UDP vulnerables y los atacantes no  igno‐
+         ran  estos protocolos. Afortunadamente, Nmap puede utilizarse para ha‐
+         cer un inventario de puertos UDP.
+
+         El sondeo UDP se activa con la opción -sU. Puede combinarse con un ti‐
+         po de sondeo TCP como el sondeo SYN (-sS) para comprobar ambos  proto‐
+         colos al mismo tiempo.
+
+         Los sondeos UDP funcionan mediante el envío (sin datos) de una cabece‐
+         ra  UDP para cada puerto objetivo. Si se obtiene un error ICMP que in‐
+         dica que el puerto no es alcanzable (tipo 3,  código  3)  entonces  se
+         marca el puerto como cerrado. Si se recibe cualquier error ICMP no al‐
+         canzable  (tipo  3, códigos 1, 2, 9, 10, o 13) se marca el puerto como
+         filtrado. En algunas ocasiones se recibirá una  respuesta  al  paquete
+         UDP,  lo  que  prueba que el puerto está abierto. Si no se ha recibido
+         ninguna respuesta después de algunas retransmisiones entonces se  cla‐
+         sifica  el  puerto como abierto|filtrado. Esto significa que el puerto
+         podría estar abierto o que hay un filtro de paquetes bloqueando la co‐
+         municación. Puede utilizarse el sondeo de versión (-sV) para  diferen‐
+         ciar de verdad los puertos abiertos de los filtrados.
+
+         Uno de las grandes problemas con el sondeo UDP es hacerlo rápidamente.
+         Pocas  veces  llega  una respuesta de un puerto abierto o filtrado, lo
+         que obliga a expirar a Nmap y luego a retransmitir los paquetes en ca‐
+         so de que la sonda o la respuesta se perdieron. Los  puertos  cerrados
+         son  aún  más  comunes y son un problema mayor. Generalmente envían un
+         error ICMP de puerto no alcanzable. Pero, a diferencia de los paquetes
+         RST que envían los puertos TCP cerrados cuando responden a  un  sondeo
+         SYN  o  Connect,  muchos  sistemas imponen una tasa máxima de mensajes
+         ICMP de puerto inalcanzable por omisión. Linux y Solaris son  muy  es‐
+         trictos con esto. Por ejemplo, el núcleo de Linux versión 2.4.20 limi‐
+         ta la tasa de envío de mensajes de destino no alcanzable a uno por se‐
+         gundo (en net/ipv4/icmp.c).
+
+         Nmap  detecta  las limitaciones de tasa y se ralentiza para no inundar
+         la red con paquetes inútiles que el equipo destino acabará  descartan‐
+         do.  Desafortunadamente, un límite como el que hace el núcleo de Linux
+         de un paquete por segundo hace que un sondeo de  65536  puertos  tarde
+         más  de  18 horas. Puede acelerar sus sondeos UDP incluyendo más de un
+         sistema para sondearlos en paralelo, haciendo un sondeo rápido inicial
+         de los puertos más comunes, sondeando detrás de un cortafuegos, o uti‐
+         lizando la opción --host-timeout para omitir los sistemas que  respon‐
+         dan con lentitud.
+
+     -sN; -sF; -sX (sondeos TCP Null, FIN, y Xmas)
+         Estos tres tipos de sondeos (aunque puede hacer muchos más a través de
+         la  opción  --scanflags que se describe en la próxima sección) aprove‐
+         chan una indefinición en la RFC de TCP[7] que diferencia  los  puertos
+         abiertos  y  cerrados.  La página 65 dice que “si el estado del puerto
+         [destino] es CERRADO .... un segmento entrante que contiene un RST ha‐
+         ce que se envíe un RST en la respuesta.” Después la  página  siguiente
+         discute  los  paquetes  que se envían a puertos abiertos sin fijar los
+         bits SYN, RST, o ACK, diciendo: “es improbable que llegue  aquí,  pero
+         si lo hace, debe descartar el segmento y volver.”
+
+         Cuando se sondean sistemas que cumplen con el texto de esta RFC, cual‐
+         quier paquete que no contenga los bits SYN, RST, o ACK resultará en el
+         envío  de un RST si el puerto está cerrado. Mientras que no se enviará
+         una respuesta si el puerto está cerrado. Siempre y cuando se  incluyan
+         esos  tres  bits  es  válida la combinación de cualquiera de los otros
+         tres (FIN, PSH, y URG). Nmap aprovecha esto con tres tipos de sondeo:
+
+         Sondeo Null(-sN)
+             No fija ningún bit (la cabecera de banderas TCP es 0)
+
+         sondeo FIN (-sF)
+             Solo fija el bit TCP FIN.
+
+         sondeo Xmas (-sX)
+             Fija los bits de FIN, PSH, y URG flags, iluminando el paquete como
+             si fuera un árbol de Navidad.
+
+         Estos tres tipos de sondeos son exactamente los  mismos  en  comporta‐
+         miento  salvo por las banderas TCP que se fijen en los paquetes sonda.
+         Si se recibe un paquete RST entonces se considera que el  puerto  está
+         cerrado.  Si  no  se  recibe ninguna respuesta el puerto se marca como
+         abierto|filtrado. El puerto se marca filtrado si se  recibe  un  error
+         ICMP no alcanzable (tipo 3, código 1, 2, 3, 9, 10, o 13).
+
+         La ventaja fundamental de este tipo de sondeos es que pueden atravesar
+         algunos cortafuegos que no hagan inspección de estados o encaminadores
+         que  hagan filtrado de paquetes. Otra ventaja es que este tipo de son‐
+         deos son algo más sigilosos que, incluso, un sondeo SYN. Sin  embargo,
+         no cuente con que pase siempre esto ya que la mayoría de los productos
+         IDS  pueden configurarse para detectarlos. El problema es que no todos
+         los sistemas siguen el estándar RFC 793 al pie de  la  letra.  Algunos
+         sistemas  envían  respuestas RST a las sondas independientemente de si
+         el puerto está o no cerrado. Esto hace que la mayoría de  los  puertos
+         se  marquen  como cerrados. Algunos sistemas operativos muy utilizados
+         que hacen ésto son Microsoft Windows, muchos dispositivos Cisco, BSDI,
+         e IBM OS/400. Este sondeo no funciona contra sistemas basados en UNIX.
+         Otro problema de estos sondeos es que no se puede distinguir los puer‐
+         tos abiertos de algunos puertos filtrados, lo que resulta en  la  res‐
+         puesta abierto|filtrado.
+
+     -sA (sondeo TCP ACK)
+         Este  sondeo  es distinto de otros que se han discutido hasta ahora en
+         que no puede determinar puertos abiertos (o  incluso  abiertos|filtra‐
+         dos).  Se utiliza para mapear reglas de cortafuegos, y para determinar
+         si son cortafuegos con inspección de estados y qué puertos están  fil‐
+         trados.
+
+         La  sonda  de  un sondeo ACK sólo tiene fijada la bandera ACK (a menos
+         que utilice --scanflags). Cuando se sondean sistemas no filtrados  los
+         puertos  abiertos  y cerrados devolverán un paquete RST. Nmap marca el
+         puerto como no filtrado, lo que significa que son alcanzables  por  el
+         paquete ACK, pero no se puede determinar si están abiertos o cerrados.
+         Los  puertos  que  no responden o que envían mensajes de error ICMP en
+         respuesta (tipo 3, código 1, 2, 3, 9, 10, o 13), se marcan  como  fil‐
+         trados.
+
+     -sW (sondeo de ventana TCP)
+         El  sondeo  de  ventana  («window», N. del T.) es exactamente igual al
+         sondeo ACK que se aprovecha de un detalle de implementación de algunos
+         sistemas que permite diferenciar puertos abiertos de los cerrados,  en
+         lugar  de  imprimir  no  filtrado cuando se devuelve un RST. Hace esto
+         examinando el campo de ventana TCP del paquete RST  devuelto.  Algunos
+         sistemas  fijan  un  tamaño  de ventana positivo para puertos abiertos
+         (incluso para paquetes RST) mientras que se utiliza una ventana de ta‐
+         maño cero para los cerrados. Así, en lugar de listar el puerto como no
+         filtrado cuando se recibe un RST, el sondeo de ventana permite  listar
+         el  puerto como abierto o cerrado en función de si el valor de la ven‐
+         tana TCP en ese paquete RST es positivo o cero, respectivamente.
+
+         Este sondeo depende de un detalle de implementación de una minoría  de
+         sistemas  q que existen en Internet, así que no es siempre fiable. Los
+         sistemas que no hacen ésto habitualmente harán  que  se  muestren  los
+         puertos como cerrados. Por supuesto, es posible que el sistema no ten‐
+         ga  ningún puerto abierto. Si la mayoría de los puertos están cerrados
+         pero alguno de los números de puertos comunes (como pueda ser  el  22,
+         25  ó 53) están filtrados, entonces el sistema es posible que sea sus‐
+         ceptible a ésto. Algunas veces hay sistemas que mostrarán el comporta‐
+         miento justo contrario. Si su sondeo muestra 1000 puertos abiertos y 3
+         puertos cerrados o filtrados entonces es posible que sean estos  últi‐
+         mos los que están abiertos en realidad.
+
+     -sM (sondeo TCP Maimon)
+         El  sondeo  Maimon debe su nombre a la persona que lo descubrió: Uriel
+         Maimon. Describió la técnica en la revista Phrack número 49 (noviembre
+         de 1996). Nmap, que incluye esta técnica, se publicó dos  números  más
+         tarde. Esta técnica es exactamente la misma a los sondeos Null, FIN, y
+         Xmas,  pero  en  los  que se envía una sonda FIN/ACK. Según el RFC 793
+         (TCP), se debería generar un paquete RST cuando se  responde  a  dicha
+         sonda independientemente de si el puerto está cerrado o abierto. Uriel
+         se  dio  cuenta,  sin embargo, de que muchos sistemas derivados de BSD
+         simplemente descartan el paquete si el puerto está abierto.
+
+     --scanflags (Sondeo TCP a medida)
+         Los usuarios realmente avanzados de Nmap no tienen por qué limitarse a
+         los tipos de sondeos preparados que se ofrecen. La opción  --scanflags
+         le permite diseñar su propio sondeo mediante la especificación de ban‐
+         deras TCP arbitrarias. Deje volar a su imaginación al tiempo que evita
+         las  reglas de los sistemas de detección de intrusos cuyos fabricantes
+         sólo echaron un vistazo a la página de manual de Nmap y añadieron  re‐
+         glas específicas para detectarlo.
+
+         La  opción  --scanflags  puede  ser un valor numérico como el 9 (PSH y
+         FIN), aunque es más sencillo utilizar nombres simbólicos. Sólo  tienes
+         que  juntar  una  combinación  de  URG, ACK, PSH, RST, SYN, y FIN. Por
+         ejemplo, la configuración --scanflags  URGACKPSHRSTSYNFIN  fija  todas
+         las  banderas, aunque no es muy útil para sondear. No importa el orden
+         en que se especifiquen los nombres.
+
+         Además de poder especificar las banderas que desee se puede  especifi‐
+         car  el  tipo de sondeo TCP (como -sA o -sF). Ésto le dice a Nmap cómo
+         debe interpretar las respuestas. Por ejemplo, un sondeo SYN  considera
+         que  si no se recibe respuesta el puerto está filtrado mientras que si
+         no se recibe una respuesta en un sondeo FIN se trata como abierto|fil‐
+         trado. Nmap se comportará igual que para el sondeo tipo base,  con  la
+         diferencia de que utilizará las banderas TCP que usted especifique. Se
+         utiliza el sondeo SYN si no se especifica ningún tipo base.
+
+     -sI <sistema zombi [:puerto_sonda]> (Sondeo ocioso)
+         Este es un método de sondeo avanzado que le permite hacer un sondeo de
+         puertos  TCP a ciegas de verdad (lo que significa que no se envía nin‐
+         gún paquete al sistema objetivo desde su dirección IP real). En  lugar
+         de ésto se utiliza un ataque con un canal alternativo que se aprovecha
+         de  la generación de la secuencia de los identificadores de fragmenta‐
+         ción IP del sistema zombi para  obtener  información  de  los  puertos
+         abiertos  en  el objetivo. Los sistemas IDS mostrarán que el sondeo lo
+         está realizando el sistema zombi que especifique (que debe estar  vivo
+         y  cumplir  algunos requisitos). Este tipo de sondeo tan fascinante es
+         demasiado complejo como para describirlo por completo en esta guía  de
+         referencia  por  lo  que  escribí y publiqué un documento informal que
+         contiene  todos  los  detalles,  el  documento  está   disponible   en
+         https://nmap.org/book/idlescan.html.
+
+         Además de ser extraordinariamente sigiloso (debido a su funcionamiento
+         a ciegas), este tipo de sondeo permite determinar las relaciones basa‐
+         das  en IP entre distintos sistemas. El listado de puertos muestra los
+         puertos abiertos desde la perspectiva del sistema zombi. Así que puede
+         analizar el mismo objetivo con zombis distintos que cree  que  podrían
+         ser de confianza para éste (a través de las reglas de filtrados de los
+         paquetes o reglas de filtrados de encaminadores).
+
+         Puede  añadir  un número de puerto separado por dos puntos del sistema
+         zombi si desea analizar un puerto específico del zombi para  consultar
+         los  cambios  IPID. Si no lo hace Nmap utilizará el puerto que utiliza
+         para pings TCP por omisión (el puerto 80).
+
+     -sO (sondeo de protocolo IP)
+         El sondeo de protocolo IP le permite determinar qué  protocolos  (TCP,
+         ICMP, IGMP, etc.) soportan los sistemas objetivo. Esto no es, técnica‐
+         mente,  un sondeo de puertos, dado que cambia los números de protocolo
+         IP en lugar de los números de puerto TCP ó UDP. Pero también se  puede
+         utilizar la opción -p para seleccionar los números de protocolo a ana‐
+         lizar, los resultados se muestran en el formato de tabla utilizado pa‐
+         ra  los puertos e incluso utiliza el mismo motor de sondeo que los mé‐
+         todos de sondeo de puertos reales. Es tan  parecido  a  un  sondeo  de
+         puertos que debe tratarse aquí.
+
+         El  sondeo de protocolos, además de ser útil en sí mismo, demuestra el
+         poder del software de fuentes abiertas («opensource», N. del T.). Aun‐
+         que la idea fundamental era bastante sencilla, no había  pensado  aña‐
+         dirla  ni tampoco había habido personas que solicitaran esta funciona‐
+         lidad. Entonces, en el verano de 2000, se le ocurrió la idea a Gerhard
+         Rieger y la implementó escribiendo  un  parche  excelente,  enviándolo
+         posteriormente  a  la  lista  de correo de nmap-hackers. Incorporé ese
+         parche en el árbol de código de Nmap y publiqué una nueva versión  ese
+         mismo  día. ¡Pocas piezas de programas comerciales tienen usuarios tan
+         entusiastas que diseñan y contribuyen sus propias mejoras!
+
+         El sondeo de protocolos utiliza mecanismos parecidos  al  sondeo  UDP.
+         Envía cabeceras de paquetes IP iterando por el campo de 8 bits que in‐
+         dica  el  protocolo  IP,  en lugar de iterar por el campo de número de
+         puerto de un paquete UDP. Las cabeceras generalmente están vacías y no
+         contienen datos. De hecho, ni siquiera tienen una  cabecera  apropiada
+         para  el  protocolo que se indica. Las tres excepciones son TCP, UDP e
+         ICMP. Se incluye una cabecera de protocolo válida  para  éstos  porque
+         algunos sistemas no los enviarán sin ellas y porque Nmap ya tiene fun‐
+         ciones  para  crearlas. El sondeo de protocolos espera la recepción de
+         mensajes de ICMP protocolo no alcanzable en  lugar  de  mensajes  ICMP
+         puerto  no  alcanzable. Nmap marca el protocolo como abierto si recibe
+         una respuesta en cualquier protocolo del sistema  objetivo.  Se  marca
+         como  cerrado  si  se  recibe un error ICMP de protocolo no alcanzable
+         (tipo 3, código 2). Si se reciben otros  errores  ICMP  no  alcanzable
+         (tipo 3, códigos 1, 3, 9, 10, o 13) se marca el protocolo como filtra‐
+         do  (aunque  al mismo tiempo indican que el protocolo ICMP está abier‐
+         to). El protocolo se marca como abierto|filtrado si no se recibe  nin‐
+         guna respuesta después de las retransmisiones.
+
+     -b <sistema de rebote ftp> (sondeo de rebote FTP)
+         Una  funcionalidad  interesante en el protocolo FTP (RFC 959[8]) es la
+         posibilidad de utilizar conexiones FTP de pasarela. Esta opción  puede
+         abusarse  a muchos niveles así que muchos servidores han dejado de so‐
+         portarla. Una de las formas de abusar de ésta es utilizar el  servidor
+         de FTP para hacer un sondeo de puertos a otro sistema. Simplemente ha‐
+         ce falta decirle al servidor de FTP que envíe un fichero a cada puerto
+         interesante  del  servidor  objetivo cada vez. El mensaje de error de‐
+         vuelto indicará si el puerto está abierto o no. Esta es una buena  ma‐
+         nera de atravesar cortafuegos porque, habitualmente, los servidores de
+         FTP  de  una  organización están ubicados en un lugar en el que tienen
+         más acceso a otros sistemas internos que el acceso que tiene un equipo
+         en Internet. Nmap puede hacer sondeos con rebotes de FTP con la opción
+         -b. Esta opción  toma  un  argumento  como:  usuario:contraseña@servi‐
+         dor:puerto.  Servidor es el nombre de la dirección IP del servidor FTP
+         vulnerable. Al igual que con una URL normal,  se  puede  omitir  usua‐
+         rio:contraseña,  en caso de que se deseen utilizar credenciales de ac‐
+         ceso anónimo (usuario: anonymous contraseña:wwwuser@) También se puede
+         omitir el número de puerto (y los dos puntos que lo preceden).  Si  se
+         omiten se utilizará el puerto FTP estándar (21) en servidor.
+
+         Esta  vulnerabilidad  era  muy habitual en 1997, el año que se publicó
+         Nmap, pero ya ha sido arreglada en muchos sitios. Aún siguen existien‐
+         do servidores vulnerables así que merece la pena probar este sondeo si
+         lo demás falla. Si su objetivo es atravesar un cortafuegos, analice la
+         red objetivo en busca del puerto 21 (o incluso cualquier servicio FTP,
+         si sondea todos los puertos y activa la detección de versiones).  Des‐
+         pués intente un sondeo de rebote utilizando cada uno. Nmap le indicará
+         si  el  sistema es o no vulnerable. Si está intentado ocultar sus hue‐
+         llas no tiene que (y de hecho no debería) limitarse a servidores en la
+         red objetivo. En cualquier caso, antes de empezar a  sondear  Internet
+         al azar para buscar servidores de FTP vulnerables, tenga en cuenta que
+         pocos  administradores de sistemas apreciarán el que abuse de sus ser‐
+         vidores de esta forma.
+
+ESPECIFICACIÓN DE PUERTOS Y ORDEN DE SONDEO
+     Nmap ofrece distintas opciones para especificar los puertos que se  van  a
+     sondear  y si el orden de los sondeos es aleatorio o secuencial. Estas op‐
+     ciones se añaden a los métodos de sondeos que se han discutido  previamen‐
+     te.  Nmap,  por  omisión, sondea todos los puertos hasta el 1024 además de
+     algunos puertos con números altos listados en el fichero nmap-services pa‐
+     ra los protocolos que se sondeen.
+
+     -p <rango de puertos> (Sólo sondea unos puertos específicos)
+         Esta opción especifica los puertos que desea sondear y toma  preceden‐
+         cia  sobre los valores por omisión. Puede especificar tanto números de
+         puerto de forma individual, así como rangos de puertos  separados  por
+         un  guión  (p. ej. 1-1023). Puede omitir el valor inicial y/o el valor
+         final del rango. Nmap utilizará 1 ó  65535  respectivamente.  De  esta
+         forma, puede especificar -p- para sondear todos los puertos desde el 1
+         al 65535. Se permite sondear el puerto cero siempre que lo especifique
+         explícitamente.  Esta  opción  especifica  el  número de protocolo que
+         quiere sondear (de 0 a 255) en el caso de que esté sondeando  protoco‐
+         los IP (-sO).
+
+         Puede  especificar un protocolo específico cuando sondee puertos TCP y
+         UDP si precede el número de puerto con T: o U:.  El  calificador  dura
+         hasta  que  especifique  otro  calificador.  Por ejemplo, la opción -p
+         U:53,111,137,T:21-25,80,139,8080 sondearía los puertos UDP  53,111,  y
+         137,  así como los puertos TCP listados. Tenga en cuenta que para son‐
+         dear tanto UDP como TCP deberá especificar la opción -sU y al menos un
+         tipo de sondeo TCP (como -sS, -sF, o -sT). Si no se da un  calificador
+         de  protocolo  se añadirán los números de puerto a las listas de todos
+         los protocolos.
+
+     -F (Sondeo rápido (puertos limitados))
+         Indica que sólo quiere sondear los  puertos  listados  en  el  fichero
+         nmap-services  que  se incluye con nmap (o el fichero de protocolos si
+         indica -sO). Esto es más rápido que sondear todos los 65535 puertos de
+         un sistema. La diferencia de velocidad con el sondeo TCP  por  omisión
+         (unos 1650 puertos) no es muy alta dado que esta lista contiene muchos
+         puertos TCP (más de 1200). La diferencia puede ser muy grande si espe‐
+         cifica  su  propio fichero nmap-services más pequeño si utiliza la op‐
+         ción --datadir.
+
+     -r (No aleatorizar los puertos)
+         Nmap ordena de forma aleatoria los puertos a sondear por omisión (aun‐
+         que algunos puertos comúnmente accesibles se ponen  al  principio  por
+         razones  de eficiencia). Esta aleatorización generalmente es deseable,
+         pero si lo desea puede especificar la opción -r para analizar de forma
+         secuencial los puertos.
+
+DETECCIÓN DE SERVICIOS Y DE VERSIONES
+     Si le indica a Nmap que mire un sistema remoto le podrá  decir  que  tiene
+     abiertos  los  puertos 25/tcp, 80/tcp y 53/udp. Informará que esos puertos
+     se corresponden habitualmente con un servidor de correo  (SMTP),  servidor
+     de web (HTTP) o servidor de nombres (DNS), respectivamente, si utilizas su
+     base  de  datos nmap-services con más de 2.200 puertos conocidos. General‐
+     mente este informe es correo dado que la gran mayoría de demonios que  es‐
+     cuchan  en  el puerto 25 TCP son, en realidad, servidores de correo. ¡Pero
+     no debe confiar su seguridad en este hecho! La gente ejecuta a veces  ser‐
+     vicios distintos en puertos inesperados
+
+     Aún  en  el caso de que Nmap tenga razón y el servidor de ejemplo indicado
+     arriba está ejecutando servidores de SMTP, HTTP y DNS ésto no dice  mucho.
+     Cuando  haga  un análisis de vulnerabilidades (o tan sólo un inventario de
+     red) en su propia empresa o en su cliente  lo  que  habitualmente  también
+     quiere  saber es qué versión se está utilizando del servidor de correcto y
+     de DNS. Puede ayudar mucho a la hora  de  determinar  qué  ataques  pueden
+     afectar a un servidor el saber el número de versión exacto de éste. La de‐
+     tección de versiones le ayuda a obtener esta información.
+
+     La  detección de versiones pregunta para obtener más información de lo que
+     realmente se está ejecutando una vez se han detectado los puertos TCP  y/o
+     UDP  con  alguno  de  los  métodos de sondeo. La base de datos nmap-servi‐
+     ce-probes contiene sondas para consultar distintos servicios y reconocer y
+     tratar distintas respuestas en base a una serie de expresiones.  Nmap  in‐
+     tenta  determinar  el  protocolo  del  servicio (p. ej. ftp, ssh, telnet ó
+     http), el nombre de la aplicación (p. ej. Bind de  ISC,  http  de  Apache,
+     telnetd  de Solaris), un número de versión, un tipo de dispositivo (p. ej.
+     impresora o router), la familia de sistema operativo (p. ej. Windows o Li‐
+     nux) y algunas veces algunos detalles misceláneos como, por ejemplo, si un
+     servidor X acepta cualquier conexión externa, la versión de protocolo  SSH
+     o  el  nombre de usuario Kazaa). Por supuesto, la mayoría de los servicios
+     no ofrecen toda esta información. Si se  ha  compilado  Nmap  con  soporte
+     OpenSSL se conectará también a servidores SSL para determinar qué servicio
+     escucha detrás de la capa de cifrado. Se utiliza la herramienta de pruebas
+     RPC de Nmap (-sR) de forma automática para determinar el programa RPC y el
+     número  de  versión  si se descubren servicios RPC. Algunos puertos UDP se
+     quedan en estado open|filtered (N. del T., 'abierto|filtrado') si  un  ba‐
+     rrido  de puertos UDP no puede determinar si el puerto está abierto o fil‐
+     trado. La detección de versiones intentará obtener una respuesta de  estos
+     puertos  (igual  que  hace  con  puertos  abiertos) y cambiará el estado a
+     abierto si lo consigue. Los puertos TCP en estado open|filtered se  tratan
+     de  forma  similar.  Tenga en cuenta que la opción -A de Nmap actualiza la
+     detección de versiones entre otras cosas.  Puede  encontrar  un  documento
+     describiendo el funcionamiento, modo de uso, y particularización de la de‐
+     tección de versiones en https://nmap.org/vscan/.
+
+     Cuando Nmap obtiene una respuesta de un servicio pero no encuentra una de‐
+     finición coincidente en la base de datos se imprimirá una firma especial y
+     un  URL  para  que la envíe si sabe lo que está ejecutándose detrás de ese
+     puerto. Por favor, tómese unos minutos para enviar esta  información  para
+     ayudar  a todo el mundo. Gracias a estos envíos Nmap tiene ahora alrededor
+     de 3.000 patrones para más de 350 protocolos  distintos  como  smtp,  ftp,
+     http, etc.
+
+     La detección de versiones se activa y controla con la siguientes opciones:
+
+     -sV (Detección de versiones)
+         Activa la detección de versiones como se ha descrito previamente. Pue‐
+         de  utilizar  la opción -A en su lugar para activar tanto la detección
+         de versiones como la detección de sistema operativo.
+
+     --allports (No excluir ningún puerto de la detección de versiones)
+         La detección de versiones de Nmap omite el puerto TCP 9100 por omisión
+         porque algunas impresoras imprimen cualquier cosa que reciben en  este
+         puerto,  lo que da lugar a la impresión de múltiples páginas con soli‐
+         citudes HTTP get, intentos de conexión de SSL, etc. Este comportamien‐
+         to puede cambiarse modificando o eliminando la  directiva  Exclude  en
+         nmap-service-probes, o especificando --allports para sondear todos los
+         puertos independientemente de lo definido en la directiva Exclude.
+
+     --version-intensity  <intensidad>  (Fijar la intensidad de la detección de
+     versiones)
+         Nmap envía una serie de sondas cuando se activa la detección  de  ver‐
+         siones  (-sV)  con un nivel de rareza preasignado y variable de 1 a 9.
+         Las sondas con un número bajo son efectivas contra un amplio número de
+         servicios comunes, mientras que las de números más altos  se  utilizan
+         rara  vez. El nivel de intensidad indica que sondas deberían utilizar‐
+         se. Cuanto más alto sea el número, mayor las probabilidades de identi‐
+         ficar el servicio. Sin embargo, los sondeos de alta intensidad  tardan
+         más tiempo. El valor de intensidad puede variar de 0 a 9. El valor por
+         omisión es 7. Se probará una sonda independientemente del nivel de in‐
+         tensidad  cuando  ésta se registra para el puerto objetivo a través de
+         la directiva nmap-service-probes ports. De esta forma se  asegura  que
+         las  sondas de DNS se probarán contra cualquier puerto abierto 53, las
+         sondas SSL contra el puerto 443, etc.
+
+     --version-light (Activar modo ligero)
+         Éste es un alias conveniente para --version-intensity 2. Este modo li‐
+         gero hace que la detección de versiones sea más  rápida  pero  también
+         hace que sea menos probable identificar algunos servicios.
+
+     --version-all (Utilizar todas las sondas)
+         Éste  es un alias para --version-intensity 9, hace que se utilicen to‐
+         das las sondas contra cada puerto.
+
+     --version-trace (Trazar actividad de sondeo de versiones)
+         Esta opción hace que Nmap imprima información de depuración  detallada
+         explicando lo que está haciendo el sondeo de versiones. Es un conjunto
+         de lo que obtendría si utilizara la opción --packet-trace.
+
+     -sR (Sondeo RPC)
+         Este método funciona conjuntamente con los distintos métodos de sondeo
+         de  puertos  de Nmap. Toma todos los puertos TCP/UDP que se han encon‐
+         trado y los inunda con órdenes de programa NULL SunRPC con el objetivo
+         de determinar si son puertos RPC y, si es así, los programas y  número
+         de  versión que están detrás. Así, puede obtener de una forma efectiva
+         la misma información que rpcinfo -p  aunque  el  mapeador  de  puertos
+         («portmapper»,  N.  del T.) está detrás de un cortafuegos (o protegido
+         por TCP wrappers). Los señuelos no funcionan con el sondeo RPC actual‐
+         mente. Esta opción se activa automáticamente como parte de  la  detec‐
+         ción  de versiones (-sV) si la ha seleccionado. Rara vez se utiliza la
+         opción -sR dado que la detección de versiones lo incluye y es más com‐
+         pleta.
+
+DETECCIÓN DE SISTEMA OPERATIVO
+     Uno de los aspectos más conocidos de Nmap es la detección del sistema ope‐
+     rativo (SO) en base a la comprobación de huellas TCP/IP.  Nmap  envía  una
+     serie  de paquetes TCP y UDP al sistema remoto y analiza prácticamente to‐
+     dos los bits de las respuestas. Nmap compara los resultados de una  docena
+     de pruebas como puedan ser el análisis de ISN de TCP, el soporte de opcio‐
+     nes  TCP  y  su  orden, el análisis de IPID y las comprobaciones de tamaño
+     inicial de ventana, con su base de datos nmap-os-fingerprints.  Esta  base
+     de datos consta de más de 1500 huellas de sistema operativo y cuando exis‐
+     te  una coincidencia se presentan los detalles del sistema operativo. Cada
+     huella contiene una descripción en texto libre del sistema operativo,  una
+     clasificación  que  indica  el nombre del proveedor (por ejemplo, Sun), el
+     sistema operativo subyacente (por ejemplo, Solaris),  la  versión  del  SO
+     (por  ejemplo,  10) y el tipo de dispositivo (propósito general, encamina‐
+     dor, conmutador, consola de videojuegos, etc.).
+
+     Nmap le indicará una URL donde puede enviar las huellas si conoce (con se‐
+     guridad) el sistema operativo que utiliza el equipo si no  puede  adivinar
+     el  sistema  operativo  de éste y las condiciones son óptimas (encontró al
+     menos un puerto abierto y otro cerrado). Si envía esta información contri‐
+     buirá al conjunto de sistemas operativos que Nmap conoce y la  herramienta
+     será así más exacta para todo el mundo.
+
+     La  detección de sistema operativo activa, en cualquier caso, una serie de
+     pruebas que hacen uso de la información que  ésta  recoge.  Una  de  estas
+     pruebas  es  la  medición de tiempo de actividad, que utiliza la opción de
+     marca de tiempo TCP (RFC 1323) para adivinar cuánto hace que un equipo fue
+     reiniciado. Esta prueba sólo funciona en sistemas que ofrecen esta  infor‐
+     mación.  Otra  prueba  que se realiza es la clasificación de predicción de
+     número de secuencia TCP. Esta prueba mide de forma  aproximada  cuánto  de
+     difícil  es crear una conexión TCP falsa contra el sistema remoto. Se uti‐
+     liza cuando se quiere hacer uso de relaciones de confianza basadas  en  la
+     dirección  IP  origen  (como es el caso de rlogin, filtros de cortafuegos,
+     etc.) para ocultar la fuente de un ataque. Ya no se hace habitualmente es‐
+     te tipo de malversación pero aún existen muchos equipos que  son  vulnera‐
+     bles a ésta. Generalmente es mejor utilizar la clasificación en inglés co‐
+     mo:  “worthy  challenge”  («desafío  difícil», N. del T.) o “trivial joke”
+     («broma fácil», N. del T.). Esta información sólo se ofrece en  la  salida
+     normal  en  el modo detallado (-v). También se informa de la generación de
+     números de secuencia IPID cuando se activa el modo detallado conjuntamente
+     con la opción -O. La mayoría de los equipos estarán en la clase “incremen‐
+     tal”, lo que significa que incrementan el campo ID en la cabecera IP  para
+     cada  paquete que envían. Esto hace que sean vulnerables a algunos ataques
+     avanzados de obtención de información y de falseo de dirección.
+
+     Puede encontrar un trabajo traducido a una docena de idiomas  que  detalla
+     el modo de funcionamiento, utilización y ajuste de la detección de versio‐
+     nes en https://nmap.org/osdetect/.
+
+     La  detección de sistema operativo se activa y controla con las siguientes
+     opciones:
+
+     -O (Activa la detección de sistema operativo)
+         Tal y como se indica previamente, activa la detección de sistema  ope‐
+         rativo.  También se puede utilizar la opción -A para activar la detec‐
+         ción de sistema operativo y de versiones.
+
+     --osscan-limit (Limitar la detección de sistema operativo a los  objetivos
+     prometedores)
+         La detección de sistema operativo funcionará mejor si se dispone de un
+         puerto TCP abierto y otro cerrado. Defina esta opción si no quiere que
+         Nmap  intente siquiera la detección de sistema operativo contra siste‐
+         mas que no cumplan este criterio.  Esta  opción  puede  ahorrar  mucho
+         tiempo,  sobre todo si está realizando sondeos -P0 sobre muchos siste‐
+         mas. Sólo es de aplicación cuando se ha  solicitado  la  detección  de
+         sistema operativo con la opción -O o -A.
+
+     --osscan-guess;  --fuzzy (Aproximar los resultados de la detección de sis‐
+     tema operativo)
+         Cuando Nmap no puede detectar un sistema operativo que encaje  perfec‐
+         tamente a veces ofrecerá posibilidades que se aproximen lo suficiente.
+         Las  opciones  tienen que aproximarse mucho al detectado para que Nmap
+         haga esto por omisión. Cualquiera de estas dos opciones (equivalentes)
+         harán que Nmap intente aproximar los resultados de una forma más agre‐
+         siva.
+
+CONTROL DE TIEMPO Y RENDIMIENTO
+     Una de las prioridades durante el desarrollo de Nmap ha  sido  siempre  el
+     rendimiento.  Un  sondeo por omisión (nmap nombre_de_sistema) de cualquier
+     sistema en una red local tarda un quinto de segundo. Esto es menos que  el
+     tiempo  que  uno  tarda  en parpadear, pero se va sumando al tiempo que se
+     tarda cuando se realiza un sondeo sobre decenas o centenares  o  miles  de
+     equipos.  Además, ciertas opciones de sondeo como puedan ser el sondeo UDP
+     y la detección de versiones pueden incrementar los tiempos de  sondeos  de
+     forma  sustancial.  También puede afectar a este tiempo algunas configura‐
+     ciones de sistemas cortafuegos, especialmente cuando  implementan  limita‐
+     ciones  a  la  tasa de respuestas. Aunque Nmap trabaja en paralelo y tiene
+     muchos algoritmos avanzados para acelerar estos sondeos, el usuario  tiene
+     el control en última instancia de cómo funciona éste. Los usuarios con ex‐
+     periencia  pueden  definir  las órdenes a Nmap cuidadosamente para obtener
+     sólo la información que necesitan mientras que, al mismo  tiempo,  cumplen
+     las limitaciones de tiempo que tengan.
+
+     Algunas  técnicas que pueden ayudar a mejorar los tiempos de sondeo son el
+     limitar el número de pruebas que no sean críticas y actualizar a la última
+     versión de Nmap (se hacen mejoras de rendimiento con  cierta  frecuencia).
+     La  optimización  de los parámetros de control de tiempo pueden introducir
+     también diferencias significativas. Las opciones aplicables se detallan  a
+     continuación.
+
+     Algunas  opciones  aceptan  un parámetro tiempo. Este valor se especifica,
+     por omisión, en milisegundos, aunque puede seguirlo de ‘s’, ‘m’, o ‘h’ pa‐
+     ra indicar segundos, minutos, u horas. Por tanto, el valor 900000, 900s, y
+     15m hacen exáctamente lo mismo al aplicarse a la opción --host-timeout.
+
+     --min-hostgroup <numsists>; --max-hostgroup <numsists> (Ajustar el  tamaño
+     del grupo para los sondeos paralelos)
+         Nmap  tiene la capacidad de hacer un sondeo de puertos o versiones so‐
+         bre múltiples sistemas en paralelo. Hace eso dividiendo el espacio  de
+         direcciones IP en grupos y analizando un grupo cada vez. Habitualmente
+         es  más eficiente utilizar grupos grandes. La contrapartida es que los
+         resultados por sistema no se pueden dar hasta que se ha  terminado  de
+         analizar  todo  el grupo. En este caso, si Nmap empezara con un tamaño
+         de grupo de 50, el usuario no obtendría  ningún  resultado  hasta  que
+         termine  con los primeros 50 (excepto las actualizaciones que envía el
+         modo detallado)
+
+         Nmap tiene una implementación de compromiso por omisión para  resolver
+         este  conflicto. Empieza los sondeos con un tamaño de grupo inferior a
+         cinco para que los primeros resultados se obtengan con rapidez y  des‐
+         pués  se incrementa el tamaño de grupo hasta, como mucho, 1024. El nú‐
+         mero exacto por omisión depende de las opciones dadas en la ejecución.
+         Nmap utiliza grupos más grandes para los sondeos UDP y  para  aquellos
+         sondeos TCP con pocos puertos por razones de eficiencia.
+
+         Nmap  nunca  excede  el  tamaño indicado cuando éste se especifica con
+         --max-hostgroup. Si se indica un valor mínimo en --min-hostgroup  Nmap
+         intentará  mantener  el  tamaño de los grupos por encima de ese nivel.
+         Nmap puede tener que utilizar grupos más pequeños si no hay  suficien‐
+         tes  sistemas objetivo en una interfaz dada para cumplir el mínimo es‐
+         pecificado. Se pueden especificar ambos valores para mantener  el  ta‐
+         maño de grupo dentro de un rango específico, aunque ésto es poco habi‐
+         tual.
+
+         El uso principal de esta opción es el de especificar el tamaño de gru‐
+         po  mínimo para que los sondeos se ejecuten más rápidamente. 256 es un
+         valor habitual para sondear la red en trozos del tamaño de  una  clase
+         C.  Si  se trata de un sondeo con muchos puertos no sirve de mucho in‐
+         crementar ese número. Si los sondeos son de pocos puertos puede ayudar
+         utilizar un tamaño de grupo de 2048 o más elementos.
+
+     --min-parallelism <numsondas>; --max-parallelism <numsondas>  (Ajustar  el
+     número de sondas enviadas en paralelo)
+         Esta opción controla el número de sondas activas para un grupo de sis‐
+         temas.  Éstas  se  utilizan para los sondeos de puertos y el descubri‐
+         miento de equipos. Por omisión, Nmap calcula un valor ideal del número
+         de sondas a enviar en paralelo basado en el rendimiento de la red.  Si
+         se  pierden paquetes Nmap reduce este valor para ir más lento y permi‐
+         tir menos sondas activas. El valor ideal de las sondas se incrementará
+         a medida que la red muestre que puede utilizarse de nuevo.  Estas  op‐
+         ciones  ponen un valor mínimo o máximo a esa variable. Por omisión, el
+         valor ideal puede ser inferior a 1 si la red no es fiable e  incremen‐
+         tarse a varios cientos si ésta funciona correctamente.
+
+         Lo  más habitual es fijar el valor --min-parallelism a un número mayor
+         que uno para que los sondeos contra sistemas o redes  poco  eficientes
+         sean  rápidos.  Esta es una opción que tiene sus riesgos, ya que si se
+         define un valor demasiado elevado se puede reducir  la  precisión  del
+         sondeo.  Si  se fija también se impide a Nmap controlar el paralelismo
+         de forma dinámica basándose en las condiciones de la red. Un valor ra‐
+         zonable puede ser diez, aunque sólo debe ajustarse como último  recur‐
+         so.
+
+         A veces se fija la opción --max-parallelism a uno para evitar que Nmap
+         envíe  más  de  una sonda a la vez a los sistemas. Esto puede ser útil
+         conjuntamente con --scan-delay (del que se habla más adelante), aunque
+         habitualmente es suficiente con utilizar este último por sí sólo.
+
+     --min-rtt-timeout <tiempo>, --max-rtt-timeout <tiempo>,  --initial-rtt-ti‐
+     meout <tiempo> (Ajustar expiración de sondas)
+         Nmap  mantiene  un  valor de expiración en ejecución para saber cuánto
+         tiempo debe esperar para recibir la respuesta a una sonda o  para  re‐
+         transmitir  la  sonda. Este valor está calculado en base a los tiempos
+         de respuesta de las sondas previamente enviadas. El valor  de  expira‐
+         ción  puede llegar a ser de varios segundos si se demuestra que la la‐
+         tencia de la red es significativa y variable. También  empieza  en  un
+         valor  conservador  (alto)  y puede mantenerse en ese valor durante un
+         tiempo cuando Nmap sondee equipos que no respondan.
+
+         Se pueden recortar los tiempos de análisis de forma apreciable  si  se
+         especifican valores para --max-rtt-timeout y --initial-rtt-timeout por
+         debajo  de los de por omisión. Esto es especialmente verdadero en son‐
+         deos en los que no se envían paquetes ICMP (-P0) y en aquellos  reali‐
+         zados en redes con mucho filtrado. Sin embargo, no se debería estable‐
+         cer a valores muy agresivos. El sondeo puede acabar tardando más de lo
+         esperado  si se especifica un valor bajo que hace que las sondas expi‐
+         ren y se retransmitan mientras está llegando la respuesta.
+
+         En el caso de que todos los sistemas estén en una red local al  equipo
+         que sondea, un valor razonablemente agresivo para --max-rtt-timeout es
+         100 milisegundos. Si se está rutando, primero envíe un ping a un equi‐
+         po  en la red con la herramienta ICMP ping, o con una herramienta para
+         construir paquetes a medida como hping2 dado que es más  probable  que
+         atraviese cualquier cortafuegos. Consulte el tiempo máximo de la ronda
+         (tiempo  entre  solicitud  y  respuesta) después de haber enviado unos
+         diez paquetes. Una vez obtenido ese valor puede utilizarlo el doble de
+         éste para --initial-rtt-timeout y triplicarlo  o  cuadruplicarlo  para
+         --max-rtt-timeout.  Yo  no configuro habitualmente el valor máximo rtt
+         por debajo de 100ms, independientemente del valor que den los ping. Ni
+         tampoco lo pongo por encima de 1000ms.
+
+         La opción --min-rtt-timeout se utiliza rara vez, aunque puede ser útil
+         cuando la red es tan poco fiable que incluso los valores  por  omisión
+         son demasiado agresivos. Dado que Nmap sólo reduce el tiempo al mínimo
+         cuando  la red parece fiable este valor es poco habitual y debería re‐
+         portarse como una errata en la lista de correo nmap-dev.
+
+     --max-retries <reintentos> (Especifica el número máximo de sondas de puer‐
+     tos que se retransmiten)
+         Un puerto podría estar filtrado si Nmap no recibe ninguna respuesta  a
+         una  sonda de análisis de puertos. O puede que la sonda o la respuesta
+         a ésta se perdiera en la red. También puede darse el caso  de  que  el
+         sistema  objetivo tenga una limitación de tasa de tráfico que haga que
+         la respuesta quede bloqueada temporalmente. Así, Nmap  lo  intenta  de
+         nuevo  retransmitiendo  la sonda inicial. Puede que lo haga más de una
+         vez, si Nmap detecta que hay problemas en el funcionamiento de la red,
+         antes de abandonar los sondeos de un puerto. Cuando el rendimiento  es
+         crítico,  se  pueden  acelerar  los sondeos limitando el número de re‐
+         transmisiones permitidas. Puede especificar --max-retries 0  para  que
+         no se haga ninguna retransmisión, aunque no se recomienda.
+
+         El  valor por omisión (cuando no hay una plantilla -T) es permitir las
+         retransmisiones. Nmap generalmente sólo hará una retransmisión  si  la
+         red parece fiable y el sistema objetivo no tiene una limitación de ta‐
+         sa  de tráfico. Es por esto por lo que la mayoría de los sondeos no se
+         verán afectados si reduce el valor de --max-retries  a  un  valor  pe‐
+         queño,  como pudiera ser tres. Estos valores pueden hacer que los son‐
+         deos a equipos lentos (limitados en tasa) sean más rápidos. Puede  que
+         pierda  información  cuando  Nmap  dé por finalizado el análisis de un
+         puerto antes de tiempo, aunque eso puede ser mejor que  hacer  que  la
+         expire el --host-timeout y se pierda toda la información del objetivo.
+
+     --host-timeout <tiempo> (Abandona equipos objetivo lentos)
+         Hay  algunos equipos en los que simplemente se tarda demasiado en son‐
+         dearlos. Esto puede deberse a hardware de red de  bajo  rendimiento  o
+         poco  fiable o bien a software, limitaciones de tasas de paquetes o un
+         cortafuegos demasiado restrictivo. Puede llegar a darse que Nmap dedi‐
+         ca la mayor parte del tiempo de análisis en sondear un porcentaje  re‐
+         ducido de sistemas. A veces es mejor reducir las bajas y saltarse esos
+         sistemas  inicialmente.  Esto  puede  hacerse con la opción --host-ti‐
+         meout, indicando el tiempo máximo que está dispuesto a esperar. Yo es‐
+         pecifico habitualmente 30m para asegurarse de que Nmap no gasta más de
+         media hora en un solo sistema. Tenga en cuenta que  Nmap  puede  estar
+         sondeando otros equipos al mismo tiempo durante esa media hora, por lo
+         que no se pierde todo ese tiempo. Cualquier sistema que expire se sal‐
+         ta.  No se imprimirá la tabla de puertos, la detección de sistema ope‐
+         rativo o la detección de versiones para ese sistema.
+
+     --scan-delay <tiempo>; --max-scan-delay <tiempo> (Ajusta la  demora  entre
+     sondas)
+         Esta opción hace que Nmap espere al menos el tiempo indicado entre ca‐
+         da  sonda enviada a un sistema determinado. Esto es muy útil cuando se
+         quiere limitar la tasa de tráfico. Los sistemas Solaris (entre  otros)
+         responderán a paquetes de sondeos UDP con sólo un mensaje ICMP por se‐
+         gundo. Enviar más que eso con Nmap sería perder el tiempo. Un valor de
+         1s para --scan-delay hará que Nmap se mantenga a esa velocidad reduci‐
+         da. Nmap intenta detectar limitaciones de tasa y ajustar la demora del
+         sondeo como considere necesario, pero a veces viene bien especificarlo
+         de forma explícita si ya sabe qué valor es mejor.
+
+         El sondeo se ralentiza de forma drástica cuando Nmap incrementa el va‐
+         lor  del  tiempo de espera para poder tratar las limitaciones de tasa.
+         Puede utilizar la opción --max-scan-delay para indicar el tiempo máxi‐
+         mo de espera que permitirá Nmap. Si especifica un  valor  muy  pequeño
+         tendrá  retransmisiones inútiles de paquetes y posiblemente no detecte
+         puertos para los que el objetivo implemente tasas de  tráfico  estric‐
+         tas.
+
+         También se puede usar --scan-delay para evitar sistemas de detección y
+         prevención de intrusos (IDS/IPS) basados en umbrales.
+
+     -T  <Paranoid|Sneaky|Polite|Normal|Aggressive|Insane>  (Fija una plantilla
+     de tiempos)
+         Algunas personas encuentran confusos los controles de grano  fino  ex‐
+         plicados previamente, aunque éstos sean muy potentes y efectivos. Ade‐
+         más,  se  puede a veces tardar más tiempo en encontrar los valores más
+         apropiados que en hacer el análisis  que  se  quiere  optimizar.  Nmap
+         ofrece  un  acercamiento  más  sencillo,  basado en seis plantillas de
+         tiempos. Puede especificar cualquiera de éstas con la opción -T segui‐
+         do de un número o su nombre. Los nombre de las plantillas  son:  para‐
+         noico  (0),  sigiloso (1), amable (2), normal (3), agresivo (4) y loco
+         (5) (respectivamente "paranoid", "sneaky",  "polite",  "normal",  "ag‐
+         gressive"  e  "insane",  N. de. T.). Las primeras dos se utilizan para
+         evadir IDS. El modo amable reduce el sondeo para que éste utilice  me‐
+         nos ancho de banda y menos recursos de los sistemas analizados. El mo‐
+         do  normal es el valor por omisión, así que la opción -T3 no hace nada
+         realmente. El modo agresivo hace que los sondeos sean más  rápidos  al
+         asumir que está en una red razonablemente más rápida y fiable. En modo
+         loco  asume  que está en una red extraordinariamente rápida o que está
+         dispuesto a sacrificar fiabilidad por velocidad.
+
+         Estas plantillas permiten que el  usuario  especifique  cuan  agresivo
+         quiere  ser,  al  mismo tiempo que deja que sea Nmap el que escoja los
+         valores exactos de tiempos. Las plantillas hacen también algunos ajus‐
+         tes menores de velocidad para los cuales no existe aún una  opción  de
+         control  de  grano fino. Por ejemplo, -T4 prohíbe que la expiración en
+         sondeos dinámicos exceda los 10ms para puertos TCP y  -T5  limita  ese
+         valor  a  5  milisegundos. Las plantillas pueden utilizarse combinadas
+         con controles de grano fino, siempre que  se  especifique  primero  la
+         plantilla.  Si no lo hace así los valores especificados por la planti‐
+         lla modificarán los valores que defina como opción. Le recomiendo uti‐
+         lizar -T4 cuando sondee redes razonablemente modernas y fiables.  Man‐
+         tenga  esa opción al principio de la línea de órdenes aún cuando espe‐
+         cifique otras opciones de control de grano fino para poder beneficiar‐
+         se de las optimizaciones menores que activa.
+
+         Le recomiendo que empiece siempre con -T4 si está utilizando una cone‐
+         xión de banda ancha o conexión Ethernet decente. Algunas personas ado‐
+         ran la opción -T5 aunque es demasiado agresiva para  mi  gusto.  Otras
+         personas  especifican la opción -T2 porque piensan que es menos proba‐
+         ble que bloqueen sistemas o porque se consideran a sí  mismos  amables
+         en general. Muchas veces no se dan cuenta de lo lenta que -T Polite es
+         realmente.  Su sondeo puede llegar a tardar diez veces más que un son‐
+         deo por omisión. Dado que las caídas de sistemas y problemas de  ancho
+         de  banda  son raros con las opciones de tiempos por omisión (-T3), lo
+         recomiendo habitualmente para las personas  cuidadosas.  Para  reducir
+         estos  problemas  es más efectivo omitir la detección de versiones que
+         jugar con los valores de tiempos.
+
+         Mientras que puede ser útil evitar alarmas de IDS con -T0 y -T1,  éste
+         tardará mucho más tiempo para sondear miles de sistemas o puertos. Pa‐
+         ra  este  tipo de sondeos puede que prefiera fijar los valores exactos
+         de tiempos que necesita antes que utilizar  los  valores  predefinidos
+         para -T0 y -T1.
+
+         Los  efectos principales del uso de T0 es la serialización de los son‐
+         deos de forma que sólo se sondea un puerto cada vez, y se espera cinco
+         minutos antes de enviar cada sonda. Las opciones T1 y T2 son similares
+         pero sólo esperan 15 y 0.4 segundos entre sondas, respectivamente.  El
+         comportamiento por omisión de Nmap es T3, que incluye sondeos en para‐
+         lelo.   T4   es   equivalente  a  especificar  --max-rtt-timeout  1250
+         --initial-rtt-timeout 500 --max-retries 6 y fija el valor máximo  para
+         las  demoras  de  sondeos  TCP a 10 milisegundos. T5 hace lo mismo que
+         --max-rtt-timeout 300 --min-rtt-timeout 50  --initial-rtt-timeout  250
+         --max-retries  2  --host-timeout  15m así como definir el valor máximo
+         para las demoras de sondeos TCP a 5ms.
+
+EVASIÓN DE CORTAFUEGOS/IDS Y FALSIFICACIÓN
+     Muchos pioneros de Internet habían previsto una red global abierta con  un
+     espacio  de  direcciones  IP universal que permitiese conexiones virtuales
+     entre dos nodos cualquiera. Esto permitiría a los equipos actuar como ver‐
+     daderos iguales, sirviendo y recuperando información el uno del  otro.  La
+     gente  podría  acceder  a  todos los sistemas de su casa desde el trabajo,
+     cambiando las propiedades del control del clima o  desbloqueando  puertas.
+     Esta  visión de una conectividad universal fue sofocada por la escasez del
+     espacio de direcciones y los problemas de seguridad. Al comienzo de la dé‐
+     cada de los años 90, las organizaciones empezaron a  replegar  cortafuegos
+     con  el propósito de reducir la conectividad. Se acordonaron redes enormes
+     para protegerlas de la Internet no filtrada con pasarelas  («proxies»,  N.
+     del T.) de aplicación, sistemas de traducción de direcciones de red y fil‐
+     tros  de paquetes. Del flujo sin restricciones de la información se pasó a
+     una regulación estricta de los canales de  comunicación  aprobados  y  del
+     contenido que pasa por ellos.
+
+     Los filtros de red como los cortafuegos pueden hacer muy difícil el análi‐
+     sis de una red. Esto no va a ser más fácil en el futuro, ya que uno de los
+     objetivos  de estos dispositivos es generalmente limitar el reconocimiento
+     casual de la red. En cualquier caso, Nmap  ofrece  varias  funcionalidades
+     para  ayudar  a  entender estas redes complejas, y que también sirven para
+     verificar que los filtros funcionan como se espera de ellos. Incluso tiene
+     mecanismos para saltarse las defensas que no hayan sido implementadas  del
+     todo  correctamente. Uno de los mejores métodos de entender la posición de
+     la seguridad de su red es intentar comprometerla. Empiece a pensar como un
+     atacante, e intenta utilizar las técnicas de esta sección contra sus  pro‐
+     pias  redes. Lance un sondeo de rebote FTP, un sondeo pasivo, un ataque de
+     fragmentación, o intente realizar un túnel desde una de sus propias  pasa‐
+     relas.
+
+     Las  compañías,  además de restringir la actividad de red, están monitori‐
+     zando cada vez más el tráfico con sistemas de detección de intrusos  (IDS,
+     «Intrusion  Detection Systems», N. del T.). Todos los IDS principales vie‐
+     nen preinstalados con reglas diseñadas para detectar sondeos de Nmap  por‐
+     que,  a  veces,  se  realizan sondeos previos a un ataque. Muchos de estos
+     productos han mutado recientemente para convertirse en sistemas de preven‐
+     ción de intrusiones (IPS) que bloquean activamente el  tráfico  reconocido
+     como  maligno. Desafortunadamente para los administradores de redes y para
+     los fabricantes de IDS es muy difícil detectar las malas intenciones  ana‐
+     lizando  los datos de los paquetes. Los atacantes con paciencia, habilidad
+     y con la ayuda de ciertas opciones de Nmap pueden, generalmente,  esquivar
+     el análisis de los IDS sin ser detectados. Mientras tanto, los administra‐
+     dores deben lidiar con un alto número de falsos positivos debido a que al‐
+     gunas actividades inocentes se diagnostican erróneamente y generan alarmas
+     o se bloquean.
+
+     Algunas  personas  sugieren que Nmap no debería ofrecer funcionalidades de
+     evasión de cortafuegos o para esquivar los IDS, argumentando que es  igual
+     de  probable  que  las funcionalidades las utilicen los atacantes como que
+     las utilicen los administradores para mejorar la  seguridad.  El  problema
+     con esta forma de pensar es que los atacantes van a utilizar estos métodos
+     de  todas formas: encontrarían otra herramienta para hacerlo o parchearían
+     a Nmap para añadírsela. Al mismo tiempo, los administradores tendrían  mu‐
+     chos  más problemas para hacer su trabajo. Es mucho mejor defensa utilizar
+     servidores FTP modernos y parcheados que intentar prevenir la distribución
+     de herramientas que permitan la implementación de ataques de rebote FTP.
+
+     No hay ninguna herramienta mágica (u opción de Nmap) que permita  detectar
+     y  evitar  cortafuegos y sistemas IDS. Esto requiere habilidad y experien‐
+     cia. Un tutorial va más allá del alcance de esta guía de  referencia,  que
+     sólo lista las opciones relevantes y describe lo que hacen.
+
+     -f (fragmentar los paquetes); --mtu (utilizar el MTU especificado)
+         La  opción  -f  hace  que el sondeo solicitado (incluyendo los sondeos
+         ping) utilicen paquetes IP fragmentados pequeños. La idea  es  dividir
+         la cabecera del paquete TCP entre varios paquetes para hacer más difí‐
+         cil  que  los filtros de paquetes, sistemas de detección de intrusos y
+         otras molestias detecten lo que se está haciendo. ¡Tenga  cuidado  con
+         esta opción! Algunos programas tienen problemas para manejar estos pa‐
+         quetes  tan  pequeños. El viejo sniffer llamado Sniffit da un fallo de
+         segmentación inmediatamente después de recibir el primero de estos pe‐
+         queños fragmentos. Especifica esta opción una sola vez y Nmap dividirá
+         los paquetes en ocho bytes o menos después de la cabecera  de  IP.  De
+         esta  forma, una cabecera TCP de veinte bytes se dividiría en 3 paque‐
+         tes. Dos con ocho bytes de cabecera TCP y uno con  los  últimos  ocho.
+         Obviamente,  cada fragmento tiene su propia cabecera IP. Especifica la
+         opción -f otra vez para utilizar fragmentos de dieciséis bytes  (redu‐
+         ciendo  la cantidad de fragmentos). O puedes especificar tu propio ta‐
+         maño con la opción --mtu. No utilice la opción -f si utiliza --mtu. El
+         tamaño debe ser múltiplo de ocho. Aunque la  utilización  de  paquetes
+         fragmentados  no  le ayudará a saltar los filtros de paquetes y corta‐
+         fuegos que encolen todos los fragmentos IP (como cuando se utiliza  la
+         opción  CONFIG_IP_ALWAYS_DEFRAG del núcleo de Linux), algunas redes no
+         pueden tolerar la pérdida de rendimiento que esto produce y deshabili‐
+         tan esa opción. Otros no pueden habilitar esta opción porque los frag‐
+         mentos pueden tomar distintas rutas para entrar  en  su  red.  Algunos
+         sistemas  defragmentan los paquetes salientes en el núcleo. Un ejemplo
+         de ésto es Linux con el módulo de seguimiento de conexiones  de  ipta‐
+         bles.  Realice  un  sondeo con un programa de captura de tráfico, como
+         Ethereal, para asegurar que los paquetes que se envían están  fragmen‐
+         tándose. Intente utilizar la opción --send-eth, si su sistema operati‐
+         vo  le está causando problemas, para saltarse la capa IP y enviar tra‐
+         mas directamente a la capa Ethernet en crudo.
+
+     -D <señuelo1 [,señuelo2][,ME],...> (Esconde un sondeo con señuelos)
+         Realiza un sondeo con señuelos. Esto hace creer  que  el/los  equipo/s
+         que  utilice como señuelos están también haciendo un sondeo de la red.
+         De esta manera sus IDS pueden llegar a informar de que se están reali‐
+         zando de 5 a 10 sondeos de puertos desde distintas direcciones IP, pe‐
+         ro no sabrán qué dirección IP está realizando el análisis y cuáles son
+         señuelos inocentes. Aunque esta técnica puede vencerse mediante el se‐
+         guimiento del camino  de  los  encaminadores,  descarte  de  respuesta
+         («response-dropping», N. del T.), y otros mecanismos activos, general‐
+         mente es una técnica efectiva para esconder su dirección IP.
+
+         Se  debe  separar  cada  equipo de distracción mediante comas, y puede
+         utilizar ME («YO», N. del T.) como uno de los señuelos para  represen‐
+         tar  la  posición de su verdadera dirección IP. Si pone ME en la sexta
+         posición o superior es probable que algunos detectores de  sondeos  de
+         puertos  habituales  (como el excelente scanlogd de Solar Designer) ni
+         siquiera muestren su dirección IP. Si no utiliza ME, Nmap le pondrá en
+         una posición aleatoria.
+
+         Tenga en cuenta que los equipos que utilice como distracción  deberían
+         estar conectados o puede que accidentalmente causes un ataque de inun‐
+         dación SYN a sus objetivos. Además, sería bastante sencillo determinar
+         qué equipo está realmente haciendo el sondeo si sólo uno está disponi‐
+         ble  en  la  red. Puede que quiera utilizar direcciones IP en lugar de
+         nombres (de manera que no aparezca en los registros  del  servidor  de
+         nombres de los sistemas utilizados como señuelo).
+
+         Se  utilizan  los señuelos tanto para el sondeo de ping inicial (si se
+         utiliza ICMP, SYN, ACK, o cualquier otro) como durante la fase de son‐
+         deo. También se utilizan los señuelos durante la detección de  sistema
+         operativo  (-O).  Los señuelos no funcionarán con la detección de ver‐
+         sión o el sondeo TCP connect().
+
+         Vale la pena tener en cuenta que utilizar  demasiados  señuelos  puede
+         ralentizar  el  sondeo  y potencialmente hacerlo menos exacto. Además,
+         algunos proveedores de acceso a Internet filtrarán los paquetes falsi‐
+         ficados, aunque hay muchos que no lo hacen.
+
+     -S <Dirección_IP> (Falsifica la dirección de origen)
+         Nmap puede que no sea capaz de determinar tu dirección IP  en  algunas
+         ocasiones (Nmap se lo dirá si pasa). En esta situación, puede utilizar
+         la  opción  -S  con la dirección IP de la interfaz a través de la cual
+         quieres enviar los paquetes.
+
+         Otro uso alternativo de esta opción es la de falsificar  la  dirección
+         para  que  los  objetivos del análisis piensen que algún otro los está
+         sondeando. ¡Imagine una compañía a los que les sondea repetidamente la
+         competencia! Generalmente es necesaria la opción -e si lo quiere  uti‐
+         lizar así, y también sería recomendable la opción -P0.
+
+     -e <interfaz> (Utilizar la interfaz especificada)
+         Indica  a  Nmap a través de qué interfaz debe enviar y recibir los pa‐
+         quetes. Nmap debería detectar esto automáticamente, pero se lo dirá si
+         no.
+
+     --source-port <número_de_puerto>;  -g  <número_de_puerto>  (Falsificar  el
+     puerto de origen)
+         Un  error  de  configuración  sorprendentemente común es confiar en el
+         tráfico basándose únicamente en el número de puerto origen.  Es  fácil
+         entender  por qué pasa esto. Un administrador que está configurando su
+         nuevo y flamante cortafuegos, recibe de repente quejas  de  todos  sus
+         usuarios  desagradecidos  que le dicen que sus aplicaciones han dejado
+         de funcionar. En particular, puede romperse el DNS porque las respues‐
+         tas UDP de DNS de servidores externos ya no pueden entrar en  la  red.
+         Otro  ejemplo habitual es el caso del FTP. En una transferencia activa
+         de FTP, el servidor remoto intenta establecer una conexión  de  vuelta
+         con el cliente para transferir el archivo solicitado.
+
+         Existen soluciones seguras para estos problemas, como las pasarelas en
+         el  nivel  de  aplicación o los módulos de cortafuegos que realizan un
+         análisis del protocolo. Desgraciadamente, también hay  soluciones  más
+         fáciles  y  menos  seguras.  Al darse cuenta que las respuestas de DNS
+         vienen del puerto 53 y que las conexiones activas de  FTP  vienen  del
+         puerto  20,  muchos administradores caen en la trampa de configurar su
+         sistema de filtrado para permitir  el  tráfico  entrante  desde  estos
+         puertos. Generalmente asumen que ningún atacante se dará cuenta de es‐
+         tos agujeros en el cortafuegos ni los aprovechará. En otros casos, los
+         administradores  consideran  esto una solución a corto plazo hasta que
+         puedan implementar una solución más segura. Y después  se  olvidan  de
+         hacer la mejora de la seguridad.
+
+         Los  administradores  de  red  con mucho trabajo no son los únicos que
+         caen en esta trampa. Muchos productos se lanzan al mercado  con  estas
+         reglas  inseguras.  Hasta  Microsoft lo ha hecho. Los filtros de IPsec
+         que se preinstalan con Windows 2000 y Windows XP contienen  una  regla
+         implícita  que  permite  todo  el tráfico TCP o UDP desde el puerto 88
+         (Kerberos). Otro caso conocido es el de las versiones  de  Zone  Alarm
+         Firewall  Personal  que,  hasta la versión 2.1.25, permitían cualquier
+         paquete entrante UDP desde el puerto 53 (DNS) o 67 (DHCP).
+
+         Nmap ofrece las opciones -g y --source-port  (son  equivalentes)  para
+         aprovecharse  de  estas  debilidades. Simplemente indique el número de
+         puerto y Nmap enviará los paquetes desde ese puerto cuando  sea  posi‐
+         ble. Nmap debe utilizar distintos números de puerto para ciertos tipos
+         de  prueba en la detección de sistema operativo para que funcionen co‐
+         rrectamente, y las solicitudes de DNS ignoran la opción  --source-port
+         porque  Nmap  depende de las librerías del sistema para hacerlas. Esta
+         opción se soporta completamente en muchos sondeos TCP,  incluyendo  el
+         sondeo SYN, al igual que los sondeos UDP.
+
+     --data-length <número> (Añadir datos aleatorios a los paquetes enviados)
+         Normalmente  Nmap envía paquetes mínimos que contienen sólo la cabece‐
+         ra. Así, los paquetes TCP que envía son generalmente de 40 bytes y las
+         solicitudes echo de ICMP son de tan sólo 28. Esta  opción  le  dice  a
+         Nmap  que añada el número indicado de bytes aleatorios a la mayoría de
+         los paquetes que envía. Esta opción no afecta a los paquetes  enviados
+         para  la  detección de sistema operativo (-O), pero sí a la mayoría de
+         los paquetes de ping y de sondeo de puertos. Esta opción hace  que  el
+         sondeo  sea  un poco más lento, pero también que el sondeo sea un poco
+         más difícil de detectar.
+
+     --ttl <valor> (Indica el valor del campo tiempo-de-vida de la cabecera IP)
+         Establece el campo tiempo-de-vida («time-to-live», N. del  T.)  en  la
+         cabecera de los paquetes IPv4 al valor especificado.
+
+     --randomize-hosts (Mezclar aleatoriamente la lista de equipos a sondear)
+         Indica a Nmap que debe mezclar aleatoriamente cada grupo de hasta 8096
+         equipos  antes  de hacer un sondeo. Esto puede hacer que el sondeo sea
+         menos obvio para algunos sistemas de monitorización de la  red,  espe‐
+         cialmente cuando se combina con las opciones que ralentizan el sondeo.
+         Si quiere mezclar aleatoriamente listas más grandes, incremente el va‐
+         lor  de  la constante PING_GROUP_SZ en nmap.h y recompile el programa.
+         Una solución alternativa es generar la lista de sistemas a sondear con
+         un sondeo de lista (-sL -n -oN fichero), ordenarlo aleatoriamente  con
+         un  script de Perl, y luego darle a Nmap la lista entera con la opción
+         -iL.
+
+     --spoof-mac <dirección MAC, prefijo o nombre del fabricante> (Falsifica la
+     dirección MAC)
+         Solicita a Nmap que utilice la MAC  dada  para  todas  las  tramas  de
+         Ethernet   enviadas.  Esta  opción  activa  implícitamente  la  opción
+         --send-eth para asegurar que Nmap envía los paquetes del nivel  Ether‐
+         net.  La  MAC  dada  puede tener varios formatos. Nmap elegirá una MAC
+         completamente aleatoria para la sesión si se  utiliza  el  valor  “0”.
+         Nmap utilizará la MAC indicada si el parámetro es un número par de dí‐
+         gitos  hexadecimales (separando opcionalmente cada dos dígitos con dos
+         puntos). Nmap rellenará los 6 bytes restantes con  valores  aleatorios
+         si  se dan menos de 12 dígitos hexadecimales. Si el argumento no es ni
+         0  ni  un  conjunto  de  dígitos   hexadecimales,   Nmap   mirará   en
+         nmap-mac-prefixes  para  encontrar  un fabricante cuyo nombre coincida
+         con el parámetro utilizado (en esta búsqueda no diferenciará entre ma‐
+         yúsculas y minúsculas). Si se encuentra algún fabricante, Nmap  utili‐
+         zará  el OUI del fabricante (prefijo de 3 bytes) y rellenará los otros
+         3 bytes aleatoriamente. Ejemplos de argumentos --spoof-mac son: Apple,
+         0, 01:02:03:04:05:06, deadbeefcafe, 0020F2, y Cisco.
+
+     --badsum (Envía paquetes con sumas de comprobación TCP/UDP erróneas)
+         Esta opción le indica a Nmap que debe generar  sumas  de  comprobación
+         inválidas  para  los  paquetes  que se envíen a los equipos objetivos.
+         Cualquier respuesta que se reciba vendrá de un cortafuegos  o  un  IDS
+         que no comprobó la suma, dado que la mayoría de las pilas IP descartan
+         estos  paquetes.  Para  obtener  más información de esta técnica puede
+         consultar https://nmap.org/p60-12.txt
+
+SALIDA
+     La utilidad de una herramienta de seguridad está limitada  por  la  salida
+     que  genera.  De poco sirven pruebas y algoritmos complejos si luego no se
+     presentan de una forma organizada y comprensible. Dada la cantidad de for‐
+     mas en las que puede utilizarse Nmap, tanto por personas  como  por  otros
+     programas,  no es posible complacer a todos con un único formato. Por ello
+     Nmap ofrece varios formatos, incluyendo el modo interactivo para  que  los
+     humanos  lo  lean  directamente y un formato XML para que sea interpretado
+     por otros programas.
+
+     Además de ofrecer distintos formatos de salida, Nmap ofrece opciones  adi‐
+     cionales para controlar cuanta información de más se muestra en la salida,
+     así  como  opciones para controlar los mensajes de depuración que se mues‐
+     tran. Los tipos de salida pueden enviarse a la salida estándar o  a  algún
+     archivo  especificando su nombre. Nmap puede añadir información al archivo
+     o sobreescribirlo. Los formatos de salida pueden utilizarse  también  para
+     retomar un sondeo que se haya interrumpido.
+
+     Nmap  puede  generar la salida en cinco formatos distintos. El formato por
+     omisión es el llamado salida interactiva, y se envía a la salida  estándar
+     («stdout»).  También está la salida normal, que es similar a la salida in‐
+     teractiva salvo que muestra menos información de ejecución y menos  adver‐
+     tencias, ya que se espera que se analice una vez que el sondeo haya termi‐
+     nado en lugar de ser analizada interactivamente.
+
+     La  salida  XML  es  uno de los formatos de salida más importantes, ya que
+     puede convertirse a HTML, los programas (como la interfaz  de  usuario  de
+     Nmap) pueden interpretarla fácilmente o puede importarse a una base de da‐
+     tos.
+
+     Los  dos  tipos  de  salida  restantes son la sencilla salida para grep (o
+     «grepeable») que incluye la mayoría de la información de un sistema anali‐
+     zado en una sola línea, y la s4L1d4 sCRiPt KiDDi3  para  usuarios  que  se
+     consideran a sí mismos |<-r4d.
+
+     Aunque se utiliza la salida interactiva por omisión y no tiene ninguna op‐
+     ción  de  la línea de órdenes, los demás formatos utilizan la misma sinta‐
+     xis. Toman un solo argumento, que es el archivo donde se guardarán los re‐
+     sultados. Pueden especificarse múltiples formatos al  mismo  tiempo,  pero
+     sólo puede especificar el mismo formato una vez. Por ejemplo, puede querer
+     guardar  la  salida normal para su propia visualización mientras se guarda
+     la información del mismo sondeo en formato XML para realizar  un  análisis
+     posterior  con un programa. Para hacer ésto debe utilizar las opciones -oX
+     misondeo.xml -oN misondeo.nmap. Se recomienda utilizar  nombres  más  des‐
+     criptivos,  si  bien  este  capítulo utiliza nombres sencillos como mison‐
+     deo.xml por razones de brevedad. Los nombres elegidos son una cuestión  de
+     preferencia  personal. Yo utilizo nombres largos que incluyen la fecha del
+     análisis y una palabra o dos describiendo el sondeo, dentro de un directo‐
+     rio con el nombre de la empresa que estoy analizando.
+
+     Nmap seguirá imprimiendo la salida interactiva en «stdout»  como  lo  hace
+     habitualmente  aunque se guarden en archivos la salida con estas opciones.
+     Por ejemplo, la orden nmap -oX misondeo.xml destino imprime XML en  mison‐
+     deo.xml  y llena la salida estándar con los mismos resultados interactivos
+     que habría impreso si no se hubiese especificado  la  opción  -oX.  Puedes
+     cambiar este comportamiento dando un guión como argumento a una de las op‐
+     ciones de salida. Esto hace que Nmap desactive la salida interactiva y que
+     imprima en su lugar los resultados en el formato especificado en la salida
+     estándar. Con lo que la orden nmap -oX - destino enviará únicamente la sa‐
+     lida XML a la salida estándar («stdout»). Los errores graves seguirán pre‐
+     sentándose, posiblemente, en la salida normal de error, «stderr».
+
+     A  diferencia de algunos argumentos de Nmap, es obligatorio separar con un
+     espacio la opción de salida (como -oX) y el nombre del archivo o el guión.
+     Si los omite y pone el argumento como -oG- o -oXsondeo.xml, una  funciona‐
+     lidad  de compatibilidad con versiones anteriores hará que se cree una sa‐
+     lida normal en los ficheros llamados G- y Xscan.xml respectivamente.
+
+     Nmap también ofrece opciones para controlar la información  extra  que  se
+     ofrece sobre el sondeo y añadirlo a los archivos de salida en lugar de so‐
+     breescribirlos. Todas estas opciones se describen a continuación.
+
+     Formatos de salida de Nmap
+
+     -oN <filespec> (Salida normal)
+         Solicita  que la salida normal sea redirigida al archivo especificado.
+         Como se ha dicho anteriormente, esto difiere un poco de la salida  in‐
+         teractiva.
+
+     -oX <filespec> (salida XML)
+         Solicita  que  la salida en XML se redirigida al archivo especificado.
+         Nmap incluye un DTD que pueden utilizar los intérpretes  de  XML  para
+         validar  la salida XML. Aunque está dirigida a que la utilicen progra‐
+         mas, también puede ayudar a que una persona interprete  la  salida  de
+         Nmap.  El DTD define los elementos legales del formato, y generalmente
+         enumera los atributos y valores que pueden tener.  La  última  versión
+         está siempre disponible en https://nmap.org/data/nmap.dtd.
+
+         XML ofrece un formato estable que es fácilmente interpretado por cual‐
+         quier  programa.  Hay  intérpretes libres de XML para los lenguajes de
+         ordenador más importantes, incluyendo C/C++, Perl, Python, y Java.  La
+         gente  ha escrito librerías para la mayoría de estos lenguajes que ma‐
+         nejan específicamente la salida de Nmap. Por ejemplo  Nmap::Scanner[9]
+         y Nmap::Parser[10] en el CPAN de Perl. XML es el formato preferente en
+         la mayoría de los casos en que una aplicación no trivial quiere utili‐
+         zar Nmap.
+
+         La  salida  de  XML  hace referencia a la hoja de estilo XSL que puede
+         utilizarse para formatear los resultados en HTML. La forma  más  fácil
+         de  utilizarla es simplemente cargar la salida XML en un navegador web
+         como Firefox o IE. Por omisión, ésto solo funcionará en el  equipo  en
+         el  que ejecutó Nmap (o uno configurado igual que dicho equipo) ya que
+         la ruta de nmap.xsl se incluye directamente dentro del archivo.  Puede
+         utilizar  la opción --webxml o --stylesheet para crear un XML portable
+         que pueda mostrarse como HTML en cualquier ordenador  conectado  a  la
+         web.
+
+     -oS <filespec> (SaLiDa ScRipT KIdd|3)
+         La  salida  «script kiddie» es como la salida interactiva, excepto que
+         se post-procesa para que la vean mejor los «l33t HaXXorZ»  a  los  que
+         antes  no  les gustaba Nmap por su uso consistente de mayúsculas y mi‐
+         núsculas. Aquellos que no tengan sentido del humor deberían tomar nota
+         de que esta opción es una broma sobre los «script  kiddies»  antes  de
+         criticarme por “ayudarlos”.
+
+     -oG <filespec> (Salida «grepeable»)
+         Este formato de salida se trata el último porque está obsoleto. La sa‐
+         lida  en  formato XML es mucho más poderosa, y es igual de conveniente
+         para los usuarios experimentados. XML es un estándar para  el  que  se
+         dispone de docenas de intérpretes, mientras que la salida para grep es
+         un  «hack» propio. XML puede extenderse para soportar nuevas funciona‐
+         lidades de Nmap tan pronto como se liberen, mientras  que  en  general
+         tengo  que  omitir estas funcionalidades de la salida para grep por no
+         tener un lugar donde ponerlas.
+
+         Sin embargo, la salida para grep es todavía bastante popular. Es  sim‐
+         plemente  un  formato  que lista cada sistema en una línea y que puede
+         ser fácilmente tratado con herramientas estándar de  UNIX  como  grep,
+         awk, cut, sed, diff y Perl. Incluso yo la utilizo para pruebas rápidas
+         que hago desde la línea de órdenes. Sólo hace falta un grep para iden‐
+         tificar todos los sistemas con el puerto de ssh abierto o que ejecuten
+         Solaris,  enviando  la salida a través de un conector a awk o cut para
+         mostrar los campos deseados.
+
+         La salida para grep consiste en comentarios (líneas que  empiezan  por
+         una  almohadilla, «#») y líneas de objetivo. Una línea de objetivo in‐
+         cluye una combinación de seis campos marcados, separados  por  tabula‐
+         ciones y seguidos de dos puntos. Los campos (en inglés) son Host (Sis‐
+         tema),  Ports (Puertos), Protocols (Protocolos), Ignored State (Estado
+         omitido), OS (Sistema operativo), Seq  Index  (índice  de  secuencia),
+         IPID, y Status (Estado).
+
+         El campo más importante de todos habitualmente es Ports, que es el que
+         da los detalles de cada puerto interesante encontrado. Consiste en una
+         lista separada por comas de entradas de puerto. Cada entrada de puerto
+         representa  uno  de los puertos de interés y se muestra con siete sub‐
+         campos separados por una barra («/»). Los subcampos son:  Port  number
+         (Número  de puerto), State (Estado), Protocol (Protocolo), Owner (Pro‐
+         pietario), Service (Servicio), SunRPC  info  (Información  SunRPC),  y
+         Version info (Información de versión).
+
+         Esta  página  de  manual, al igual que en el caso de la salida XML, no
+         puede incluir la documentación completa de este formato. Puede  encon‐
+         trar  más  información  detallada  de  la  salida de Nmap para grep en
+         http://www.unspecific.com/nmap-oG-output.
+
+     -oA <nombre_base> (Salida en todos los formatos)
+         Por comodidad, puede especificar la opción -oA nombre_base para  guar‐
+         dar  los  resultados  de  los  sondeos en nombre_base.nmap, nombre_ba‐
+         se.xml, y nombre_base.gnmap, respectivamente. Al igual que la  mayoría
+         de los programas puede poner un prefijo con la ruta del directorio co‐
+         mo  pudiera ser ~/registros_nmap/empresa_foo/ en UNIX o c:\hacking\sco
+         en Windows.
+
+     Opciones de depuración y de detalle
+
+     -v (Incrementa el nivel de detalle)
+         Hace que Nmap imprima más información sobre el sondeo que está  reali‐
+         zando incrementando el nivel de detalle. Los puertos abiertos se mues‐
+         tran  en  cuanto  se encuentran y se muestra una estimación del tiempo
+         que Nmap espera que dure la tarea de sondeo si piensa que va  a  durar
+         más  de un par de minutos. Puede utilizarlo dos veces para obtener aún
+         más detalle. No tiene ningún efecto el utilizarlo más de dos veces.
+
+         La mayoría de los cambios sólo afectan a la salida interactiva, y  al‐
+         gunos  también afectan a la salida «script kiddie». Dado que los demás
+         formatos van a ser tratados por programas, Nmap da  información  deta‐
+         llada  en  estos formatos por omisión sin fatigar a un usuario humano.
+         Sin embargo, hay algunos cambios en los otros modos que hacen  que  el
+         tamaño  de  la  salida resultante se reduzca sustancialmente al omitir
+         información detallada. Por ejemplo, sólo se imprime una línea  de  co‐
+         mentario  con todos los puertos sondeados en el formato de salida para
+         grep si se activa el modo de detalle, porque puede ser  demasiada  in‐
+         formación.
+
+     -d [level] (Incrementar o fijar el nivel de depuración)
+         Cuando  no  obtiene suficientes datos ni siquiera con el modo de deta‐
+         lle, ¡puede utilizar el modo de depuración para inundarse de detalles!
+         Al igual que con la opción de detalle (-v), puede activar  la  depura‐
+         ción  con una opción en la línea de órdenes (-d). Puede incrementar el
+         nivel de depuración si la especifica múltiples  veces.  También  puede
+         fijar  directamente el nivel de depuración si da un argumento a la op‐
+         ción -d. Por ejemplo, si utiliza -d9 se fijaría el nivel de depuración
+         en el nueve. Ese es el nivel más alto de depuración y provocará que se
+         impriman miles de líneas a no ser que haga sondeos muy  sencillos  con
+         pocos puertos y objetivos.
+
+         La  salida  de  depuración es útil cuando sospecha que hay un fallo en
+         Nmap o simplemente si está confundido y quiere saber qué hace  Nmap  y
+         por  qué.  Las líneas de depuración no son auto-explicativas, dado que
+         esta función está dirigida a los desarrolladores. Puede  obtener  algo
+         como  esto:  Timeout vals: srtt: -1 rttvar: -1 to: 1000000 delta 14987
+         ==> srtt: 14987 rttvar: 14987 to: 100000. Su único recurso si  no  en‐
+         tiende una línea es ignorarla, buscarla en el código fuente, o solici‐
+         tar ayuda en la lista de desarrolladores (nmap-dev). Algunas líneas sí
+         son auto-explicativas, pero los mensajes se vuelven más y más extraños
+         a medida que se incrementa el nivel de depuración.
+
+     --packet-trace (Trazar paquetes y datos enviados y recibidos)
+         Esta opción hace que Nmap imprima un resumen de cada paquete que envía
+         o recibe. Esto se utiliza muchas veces para poder depurar el programa,
+         pero  también  es  útil  para los usuarios nuevos que quieren entender
+         exactamente que es lo que hace Nmap bajo el capó. Puede especificar un
+         número reducido de puertos para evitar que se impriman  miles  de  lí‐
+         neas,  como por ejemplo -p20-30. Si sólo está interesado en el funcio‐
+         namiento del subsistema de detección de versiones debe utilizar la op‐
+         ción --version-trace.
+
+     --iflist (Listar interfaces y rutas)
+         Imprime la lista de interfaces y las rutas del sistema tal y como  las
+         detecta  Nmap.  Esta  opción es útil para depurar problemas de enruta‐
+         miento o caracterizaciones equivocadas del tipo de interfaz (como  por
+         ejemplo,  cuando  Nmap trata una conexión PPP como una interfaz Ether‐
+         net).
+
+     Opciones misceláneas de salida
+
+     --append-output (Añadir en lugar de borrar los archivos de salida)
+         El fichero especificado como salida de un formato como pueda  ser  -oX
+         or  -oN se sobreescribe por omisión. Si prefiere mantener el contenido
+         existente y añadir los nuevos resultados tendrá que especificar la op‐
+         ción --append-output. La información obtenida se añadirá a los  fiche‐
+         ros  especificados en esa ejecución de Nmap en lugar de sobreescribir‐
+         los. Esto no funciona bien para los ficheros de salida  XML  (-oX)  ya
+         que  el  fichero  resultante no se podrá leer correctamente, por regla
+         general, hasta que lo arregle manualmente.
+
+     --resume <nombre_archivo> (Continuar un sondeo detenido)
+         Algunas ejecuciones de Nmap tardan mucho tiempo, del  orden  de  días.
+         Esos sondeos no siempre se ejecutan hasta el final. Es posible que ha‐
+         ya  restricciones  que  impidan los sondeos de Nmap durante la jornada
+         laboral, se puede caer la red o el sistema donde  se  está  ejecutando
+         Nmap puede sufrir un reinicio esperado o uno no planificado, o incluso
+         es  posible que Nmap aborte. El administrador que está ejecutando Nmap
+         podría cancelarlo también por cualquier otra razón,  simplemente  pul‐
+         sando  ctrl-C. En estos casos puede no desearse empezar el sondeo com‐
+         pleto desde el principio. Afortunadamente, si se ha guardado una sali‐
+         da normal (-oN) o para tratarla con grep (-oG), el usuarios puede  pe‐
+         dir  a  Nmap  que  continúe el sondeo con el objetivo en el que estaba
+         trabajando cuando se detuvo la ejecución. Simplemente se tiene que es‐
+         pecificar la opción --resume y dar un archivo de salida normal o «gre‐
+         peable» como argumento. No se puede dar ningún otro argumento, ya  que
+         Nmap trata el archivo para utilizar las mismas opciones que se especi‐
+         ficaron  entonces. Sólo se debe llamar a Nmap con nmap --resume archi‐
+         vo_de_registro. Nmap añadirá cualquier resultado nuevo a los  ficheros
+         de  datos especificados en la ejecución previa. No se soporta la capa‐
+         cidad de reanudar un sondeo con el formato de salida XML porque combi‐
+         nar dos salidas en un sólo fichero XML válido sería difícil.
+
+     --stylesheet <ruta o URL> (Fija la hoja de estilo XSL para transformar  la
+     salida XML)
+         Nmap  se  distribuye  conjuntamente con una hoja de estilo XSL llamada
+         nmap.xsl para poder ver o traducir la salida XML a HTML. La Salida XML
+         incluye una directiva xml-stylesheet que apunta al  punto  donde  está
+         instalado nmap.xml (o al directorio de trabajo actual en Windows). Pa‐
+         ra  mostrar  los resultados basta cargar la salida XML en un navegador
+         de web moderno y éste recogerá y utilizará  el  archivo  nmap.xsl  del
+         sistema de ficheros. Si quiere especificar una hoja de estilo diferen‐
+         te,  tiene  que especificarla como argumento a la opción --stylesheet.
+         Puede dar una ruta completa o un URL. Una forma habitual de  llamar  a
+         esta   opción   es  la  siguiente:  --stylesheet  https://nmap.org/da‐
+         ta/nmap.xsl. Esto le dice al navegador que descargue la última versión
+         de la hoja de estilo de Insecure.Org. La opción --webxml hace lo mismo
+         pero con menos teclas y es más fácil de recordar. Esto facilita la vi‐
+         sualización de resultados en un sistema que no tiene Nmap instalado (y
+         que por tanto carece de un archivo nmap.xsl). Así, la URL  es  lo  más
+         útil,  pero  se  utiliza  el sistema de ficheros local para el archivo
+         nmap.xsl por omisión por razones de privacidad.
+
+     --webxml (Carga la hoja de estilo de Insecure.Org)
+         Esta   opción   es   simplemente   un    alias    para    --stylesheet
+         https://nmap.org/data/nmap.xsl.
+
+     --no-stylesheet (Omite la declaración de hoja de estilo XSL del XML)
+         Puede utilizar esta opción para evitar que Nmap asocie una hoja de es‐
+         tilo XSL a su salida XML. En este caso, se omite la directiva xml-sty‐
+         lesheet de la salida.
+
+OPCIONES MISCELÁNEAS
+     Esta  sección describe algunas opciones importantes (y no tan importantes)
+     que no encajan realmente en ningún otro sitio.
+
+     -6 (Activa el sondeo IPv6)
+         Nmap tiene soporte IPv6 para la mayoría de sus funcionalidades más po‐
+         pulares desde 2002. En  particular,  tiene  soporte  de:  sondeo  ping
+         (TCP-only),  sondeo connect() y detección de versiones. La sintaxis de
+         las órdenes es igual que las habituales salvo que debe especificar  la
+         opción  -6 Por supuesto, debe utilizarse la sintaxis IPv6 si se indica
+         una dirección en lugar de un nombre de sistema. Una dirección IPv6 se‐
+         ría parecida a 3ffe:7501:4819:2000:210:f3ff:fe03:14d0, por lo  que  se
+         recomienda  utilizar  nombres de equipo. La salida es igual que en los
+         otros casos. Lo único que distingue que esta opción está habilitada es
+         que se muestran las direcciones IPv6 en la línea que indica los “puer‐
+         tos de interés”.
+
+         Aunque IPv6 no se está utilizando en todo el mundo, sí que se  utiliza
+         mucho  en  algunos  países  (generalmente asiáticos) y muchos sistemas
+         operativos modernos lo soportan. Tanto el origen como el  objetivo  de
+         su  sondeo deben estar configurados para utilizar IPv6 si desea utili‐
+         zar Nmap con IPv6. Si su ISP (como sucede con la mayoría) no le da di‐
+         recciones IPv6, puede encontrar gestores de túneles gratuitos  en  mu‐
+         chos  sitios  y  funciona bien con Nmap. Una lista de gestores está en
+         Wikipedia[11]. Los túneles IPv6 a IPv4 («6to4») son también otro méto‐
+         do muy popular y gratuito.
+
+     -A (Opciones de sondeos agresivos)
+         Esta opción activa algunas opciones avanzadas y agresivas. Aún  no  he
+         decidido  qué significa exactamente. Actualmente esto activa la detec‐
+         ción de sistema operativo (-O) y el análisis de versiones (-sV).  Aun‐
+         que  se añadirán más opciones en el futuro. La idea es que esta opción
+         active un conjunto de opciones para evitar que los  usuarios  de  Nmap
+         tengan que recordar un número de opciones muy elevado. Esta opción só‐
+         lo  activa  funcionalidades, no afecta a las opciones de temporización
+         (como -T4) o de depuración (-v) que quizás desee activar también.
+
+     --datadir <nombre_directorio> (Indica la ubicación de un archivo de  datos
+     de Nmap)
+         Nmap  obtiene  algunos  datos especiales al ejecutarse de los archivos
+         llamados nmap-service-probes, nmap-services, nmap-protocols, nmap-rpc,
+         nmap-mac-prefixes, y nmap-os-fingerprints. Nmap buscará primero  estos
+         ficheros  en  el directorio que se especifique con la opción --datadir
+         (si se indica alguno). Los archivos que no se encuentren allí se  bus‐
+         carán  en  el directorio especificado por la variable de entorno NMAP‐
+         DIR. A continuación se buscará en ~/.nmap tanto para el  identificador
+         (UID)  real  como  el efectivo (sólo en sistemas POSIX) o la ubicación
+         del ejecutable de Nmap (sólo sistemas Win32), y también en una  ubica‐
+         ción compilada en la aplicación como pudiera ser /usr/local/share/nmap
+         o /usr/share/nmap. Nmap, por último, buscará en el directorio actual.
+
+     --send-eth (Enviar tramas Ethernet en crudo)
+         Le indica a Nmap que debe enviar paquetes en la capa Ethernet en crudo
+         (enlace  de  datos) en lugar de en la capa IP (red). Por omisión, Nmap
+         elegirá cuál utilizar en función de lo que sea mejor para la platafor‐
+         ma donde esté ejecutándose. Los sockets crudos (capa IP) son  general‐
+         mente  más  eficientes  para  sistemas  UNIX,  mientras que las tramas
+         Ethernet son necesarias en sistemas Windows ya que Microsoft  deshabi‐
+         litó el soporte de sockets crudos. Nmap seguirá utilizando paquetes IP
+         crudos  en UNIX, aunque se especifique esta opción, cuando no se pueda
+         hacer de otra forma (como es el caso de conexiones no Ethernet).
+
+     --send-ip (Enviar al nivel crudo IP)
+         Indica a Nmap que debe enviar utilizando sockets IP crudos en lugar de
+         enviar tramas Ethernet de bajo nivel. Esta opción es complementaria  a
+         la opción --send-eth descrita previamente.
+
+     --privileged (Asumir que el usuario tiene todos los privilegios)
+         Esta opción le dice a Nmap que simplemente asuma que el usuario con el
+         que se ejecuta tiene suficientes privilegios para trabajar con sockets
+         crudos,  capturar paquetes y hacer otras operaciones similares que ge‐
+         neralmente sólo puede hacerla en sistemas UNIX el  usuario  root.  Por
+         omisión, Nmap aborta si se han solicitado esas operaciones pero el re‐
+         sultado  de  geteuid()  no es cero. La opción --privileged es útil con
+         las capacidades del núcleo Linux y sistemas similares que pueden  con‐
+         figurarse  para  permitir  realizar  sondeos con paquetes crudos a los
+         usuarios no privilegiados. Asegúrese de indicar esta opción  antes  de
+         cualquier  otra  opción  que pueda requerir de privilegios específicos
+         (sondeo SYN, detección de SO, etc.). Una forma alternativa a  --privi‐
+         leged es fijar la variable de entorno NMAP_PRIVILEGED.
+
+     -V; --version (Mostrar el número de versión)
+         Imprime el número de versión de Nmap y aborta.
+
+     -h; --help (Mostrar la página resumen de ayuda)
+         Imprime  una pequeña pantalla de ayuda con las opciones de órdenes más
+         habituales. Pasa lo mismo si ejecuta Nmap sin argumentos.
+
+EJECUCIÓN INTERACTIVA
+     Todas las pulsaciones de teclado se capturan durante la ejecución de Nmap.
+     Esto le permite interactuar con el programa sin abortarlo ni  reiniciarlo.
+     Algunas teclas especiales cambiarán las opciones mientras que otras teclas
+     imprimirán  un  mensaje  de  estado informándole del estado del sondeo. La
+     convención es que las letras en minúsculas incrementan la cantidad de  in‐
+     formación que se imprime, mientras que las letras en mayúsculas reducen la
+     información impresa. Tambén puede pulsar ‘?’ para obtener ayuda.
+
+     v / V
+         Incrementa / Reduce el detalle (más / menos verboso)
+
+     d / D
+         Incrementa / Reduce el nivel de depuración
+
+     p / P
+         Activa / Desactiva la traza de paquetes
+
+     ?
+         Imprime la pantalla de ayuda de la ejecución interactiva
+
+     Cualquier otra tecla
+         Imprime un mensaje de estado similar a ésta:
+
+         Stats:  0:00:08 elapsed; 111 hosts completed (5 up), 5 undergoing Ser‐
+         vice Scan
+
+         Service scan Timing: About 28.00% done; ETC: 16:18 (0:00:15 remaining)
+
+EJEMPLOS
+     A continuación se muestran algunos ejemplos de utilización, desde  lo  más
+     simple  y rutinario hasta algo más complejo y esotérico. Se utilizan algu‐
+     nas direcciones IP y dominios para concretar un poco las cosas. En su  lu‐
+     gar  deberías  poner las direcciones o nombres de tu propia red.. Mientras
+     que yo no considero que sondear los puertos de otras redes  es  o  debería
+     ser  ilegal, algunos administradores de redes no aprecian un sondeo no so‐
+     licitado de sus redes y pueden quejarse. Lo mejor es pedir permiso  prime‐
+     ro.
+
+     A  modo  de prueba, tienes permiso de sondear el servidor scanme.nmap.org.
+     Este permiso sólo incluye sondear mediante Nmap  y  no  para  probar  "ex‐
+     ploits"  o ataques de denegación de servicio. Por favor, para conservar el
+     ancho de banda no inicie más de una docena de sondeos contra este servidor
+     el mismo día. Si se abusa de este servicio de  sondeo  se  desconectará  y
+     Nmap  reportará  Failed to resolve given hostname/IP: scanme.nmap.org ("No
+     se pudo resolver la dirección IP o nombre datos:  scanme.nmap.org").  Este
+     permiso  también  se aplica a los servidores analizame2.nmap.org, analiza‐
+     me3.nmap.org, y así sucesivamente, aunque esos servidores  actualmente  no
+     existen.
+
+     nmap -v scanme.nmap.org
+
+     Esta  opción  sondea todos los puertos TCP reservados en el servidor scan‐
+     me.nmap.org. La opción -v activa el modo detallado (también llamado verbo‐
+     so).
+
+     nmap -sS -O scanme.nmap.org/24
+
+     Lanza un sondeo de tipo SYN sigiloso contra cada una de las  255  máquinas
+     en  la  “clase C” de la red donde está el sistema "analizame". También in‐
+     tenta determinar cual es el sistema operativo que se ejecuta en  cada  má‐
+     quina  que esté encendida. Esto requiere permisos de root por la opción de
+     sondeo SYN y por la de detección de sistema operativo.
+
+     nmap -sV -p 22,53,110,143,4564 198.116.0-255.1-127
+
+     Lanza una enumeración de equipos y un sondeo TCP a cada uno de la  primera
+     mitad  de las 255 posibles subredes de 8 bit en la red de clase B 198.116.
+     Esto probará si los sistemas están ejecutando sshd, DNS,  pop3d,  imapd  o
+     tienen un servidor en el puerto 4564. Para cualquier puerto que se encuen‐
+     tre  abierto,  se  realizará  una detección de versión para determinar qué
+     aplicación se está ejecutando.
+
+     nmap -v -iR 100000 -P0 -p 80
+
+     Solicita a Nmap que elija 100.000 sistemas  aleatoriamente  y  los  sondee
+     buscando  servidores web (puerto 80). La enumeración de sistemas se desha‐
+     bilita con -P0 ya que es un desperdicio enviar un par de pruebas para  de‐
+     terminar  si el sistema debe ser analizado cuando de todas maneras sólo se
+     va a analizar un puerto.
+
+     nmap -P0  -p80  -oX  logs/pb-port80scan.xml  -oG  logs/pb-port80scan.gnmap
+     216.163.128.20/20
+
+     Esto sondea 4096 IPs para buscar cualquier servidor web (sin enviar sondas
+     ICMP) y guarda la salida en formato para grep y en XML.
+
+FALLOS
+     Al igual que su autor, Nmap no es perfecto. Pero tu puedes ayudar a hacer‐
+     lo mejor enviando informes de fallo o incluso escribiendo parches. Si Nmap
+     no se comporta como tú esperas, primero actualiza a la última versión dis‐
+     ponible  en https://nmap.org/. Si el problema persiste, investiga para de‐
+     terminar si la causa ya ha sido descubierta y solucionada. Busca en Google
+     el  mensaje  de  error  o  navega  en  los   archivos   de   Nmap-dev   en
+     https://seclists.org/. También deberías leer este manual completo. Si esto
+     no te ayuda, envía un informe de error en inglés a <dev@nmap.org>. Por fa‐
+     vor,  incluya todo lo que haya visto del problema, así como qué versión de
+     Nmap está utilizando y sobre qué versión del sistema operativo está traba‐
+     jando. Hay muchas más probabilidades de que un informe de fallo o una pre‐
+     gunta sobre el uso de Nmap se contesten si se envían a dev@nmap.org que si
+     se envían directamente a Fyodor.
+
+     Es mejor enviar parches para arreglar el código que un informe  de  error.
+     Puedes encontrar las instrucciones básicas para crear parches con sus cam‐
+     bios en https://nmap.org/data/HACKING. Puede enviar los parches a nmap-dev
+     (recomendado) o directamente a Fyodor.
+
+AUTOR
+     Fyodor <fyodor@nmap.org> (http://www.insecure.org)
+
+     Cientos de personas han realizado valiosas contribuciones a Nmap a lo lar‐
+     go  de  los  años.  Sus nombres se detallan en el archivo CHANGELOG que se
+     distribuye conjuntamente  con  Nmap  y  que  está  también  disponible  en
+     https://nmap.org/changelog.html.
+
+NOTAS LEGALES
+   Unofficial Translation Disclaimer / Descargo de traducción no oficial
+     This  is  an  unnofficial translation of the Nmap license details[12] into
+     Spanish. It was not written by Insecure.Com LLC, and does not legally sta‐
+     te the distribution terms for Nmap -- only the original English text  does
+     that.  However,  we  hope that this translation helps Spanish speakers un‐
+     derstand the Nmap license better.
+
+     Esta es una traducción no oficial de los detalles de la licencia  de  Nmap
+     details[12]  al  español.  Esta  traducción no ha sido escrita por Insecu‐
+     re.Com LLC por lo que no refleja legalmente los términos  de  distribución
+     de  Nmap,  eso  sólo puede hacerlo el texto original en inglés. Esperamos,
+     sin embargo, que esta traducción pueda ayudar a aquellas personas que  ha‐
+     blan español a entender mejor la licencia de Nmap.
+
+   Licencia y copyright de Nmap
+     The  Nmap Security Scanner is (C) 1996-2005 Insecure.Com LLC. Nmap is also
+     a registered trademark of Insecure.Com LLC. This program is free software;
+     you may redistribute and/or modify it under the terms of the  GNU  General
+     Public  License  as  published by the Free Software Foundation; Version 2.
+     This guarantees your right to use, modify, and redistribute this  software
+     under  certain  conditions. If you wish to embed Nmap technology into pro‐
+     prietary software, we may be willing to sell alternative licenses (contact
+     <sales@insecure.com>). Many security scanner vendors already license  Nmap
+     technology such as host discovery, port scanning, OS detection, and servi‐
+     ce/version detection.
+
+     Traducción  no  autorizada: La herramienta de sondeos de seguridad Nmap es
+     (C) 1996-2005 Insecure.Com LLC. Nmap también es una marca  registrada  por
+     Insecure.Com  LLC.  Este  programa es software libre. Puede redistribuirlo
+     y/o modificarlo bajo los términos de la Licencia Pública  General  de  GNU
+     según es publicada por la Free Software Foundation, versión 2. Esto garan‐
+     tiza  su  derecho  a utilizarla, modificarla y redistribuirla bajo ciertas
+     condiciones. Si desea introducir la tecnología de Nmap en  programas  pro‐
+     pietarios  podemos  vender licencias alternativas (póngase en contacto con
+     <sales@insecure.com>). Hay muchos fabricantes de herramientas de  análisis
+     de seguridad que licencian la tecnología de Nmap como es el descubrimiento
+     de equipos, sondeos de puertos, detección de sistema operativo y detección
+     de servicios y versiones.
+
+     Tenga en cuenta que la GPL impone restricciones importantes en los “traba‐
+     jos derivados”, pero no ofrece una definición precisa de ese término. Para
+     evitar  malentendidos,  a  continuación se definen, para los propósitos de
+     esta licencia, las condiciones bajo las que una aplicación  constituye  un
+     “trabajo derivado”:
+
+     •   Integra código fuente de Nmap
+
+     •   Lee  o  incluye los ficheros de Nmap que están bajo derechos de copia,
+         eso incluye nmap-os-fingerprints o nmap-service-probes.
+
+     •   Ejecuta Nmap y analiza los resultados (en contraposición del intérpre‐
+         te de órdenes típico o la ejecución desde  un  menú,  que  simplemente
+         muestra la salida de Nmap en crudo y no son, por tanto, trabajos deri‐
+         vados)
+
+     •   Integra  o incluye o agrega Nmap en un instalador ejecutable propieta‐
+         rio, como los que produce InstallShield.
+
+     •   Enlaza a una librería o ejecuta un programa que hace cualquiera de las
+         cosas descritas anteriormente.
+
+     Se debe considerar que el término “Nmap” incluye las porciones o  trabajos
+     derivados de Nmap. Esta lista no es exclusiva, su único objetivo es clari‐
+     ficar  la  interpretación de trabajos derivados con algunos ejemplos comu‐
+     nes. Estas restricciones no se aplican cuando redistribuye Nmap. Por ejem‐
+     plo, nada le impide escribir y vender una interfaz propietaria a Nmap. Só‐
+     lo debe distribuirla de forma separada e indicar a sus usuarios que  vayan
+     a https://nmap.org/ para obtener Nmap.
+
+     No consideramos que las restricciones sean añadidos a la GPL, sino simple‐
+     mente  una forma de clarificar cómo interpretamos el término “trabajos de‐
+     rivados” y su aplicación al producto Nmap licenciado GPL. Esto es parecido
+     a la interpretación que Linus Torvalds ha dado a “trabajos derivados” y su
+     aplicación a los módulos del núcleo de Linux. Nuestra interpretación  sólo
+     aplica a Nmap, no hablamos en nombre de otros productos GPL.
+
+     Estaremos  encantados de ayudarle si tiene alguna pregunta de cómo aplican
+     las restricciones de licenciamiento GPL al uso de Nmap en trabajos que  no
+     son GPL. Tal y como se menciona más arriba, ofrecemos licencias alternati‐
+     vas para integrar Nmap en aplicaciones propietarias así como en dispositi‐
+     vos  hardware.  Ya  se han vendido este tipo de contratos a fabricantes de
+     dispositivos de seguridad y habitualmente incluye una  licencia  perpetua,
+     al tiempo que se da soporte prioritario y actualizaciones. Estos contratos
+     financian el desarrollo continuo de la tecnología Nmap. Por favor, contac‐
+     te con <sales@insecure.com> si desea más información.
+
+     Insecure.Com  LLC  da  permiso para enlazar el código de este programa con
+     cualquier librería de OpenSSL que se distribuya bajo una licencia idéntica
+     a la indicada en el fichero Copying.OpenSSL adjunto, así como a la distri‐
+     bución de la combinación enlazada que incluye a ambos. Ésta es una  excep‐
+     ción  especial  a los términos de la GPL. Debe obedecer los demás términos
+     de la GPL de GNU en cualquier otro aspecto en relación al código que  uti‐
+     lice  que no sea OpenSSL. Si modifica este fichero puede extender esta ex‐
+     cepción a su versión del fichero, aunque no está obligado a hacerlo.
+
+     Si recibe estos ficheros con un acuerdo de licencia por escrito o contrato
+     que indique términos distintos de los que se describen arriba entonces di‐
+     cha licencia alternativa toma precedencia sobre estos comentarios.
+
+   Licencia Creative Commons para esta guía Nmap
+     Esta guía de referencia de Nmap Reference Guide es (C)  2005  Insecure.Com
+     LLC.  Se distribuye bajo la versión 2.5 de la Licencia Creative Commons de
+     Reconocimiento[2]. Esta licencia le permite redistribuir  y  modificar  el
+     trabajo  como desee siempre que reconozca la fuente original. Puede, si lo
+     desea, tratar este documento con la misma licencia con la  que  distribuya
+     Nmap (como se ha discutido previamente).
+
+   Disponibilidad del código fuente y contribuciones de la comunidad
+     Se  da  el  código fuente de este programa porque creemos que los usuarios
+     tienen el derecho a saber cómo funciona un programa con exactitud antes de
+     ejecutarlo. También le permite auditar el programa en búsqueda de agujeros
+     de seguridad (no se ha encontrado ninguno aún).
+
+     El código fuente le permite migrar  Nmap  a  otras  plataformas,  arreglar
+     erratas  y  añadir  nuevas funciones. Le pedimos encarecidamente que envíe
+     sus cambios a <fyodor@nmap.org> para que puedan incorporarse en la distri‐
+     bución principal. Al enviar estos cambios a Fyodor  o  cualquiera  de  las
+     listas de correo de desarrollo en Insecure.Org se asume que está ofrecien‐
+     do  a Fyodor y a Insecure.Com LLC derechos ilimitados y no exclusivos para
+     reutilizar, modificar y relicenciar el código. Nmap siempre estará  dispo‐
+     nible  como  software libre, pero esto es importante porque la incapacidad
+     de relicenciar el código ha dado muchos problemas  a  otros  proyectos  de
+     software  libre  (como es el caso de KDE y NASM). También relicenciamos el
+     código de forma ocasional a terceros, como  se  ha  descrito  previamente.
+     Puede especificar condiciones especiales de licencia para sus contribucio‐
+     nes, sólo tiene que indicarlas cuando las envíe.
+
+   Sin garantía
+     Este  programa  se  distribuye  con la esperanza de que sea útil, pero SIN
+     NINGUNA GARANTÍA, incluso sin la garantía MERCANTIL implícita o sin garan‐
+     tizar la CONVENIENCIA PARA UN PROPÓSITO PARTICULAR. Véase la Licencia  Pú‐
+     blica      General      de      GNU      para      más     detalles     en
+     http://www.gnu.org/copyleft/gpl.html, o en el fichero COPYING que  se  in‐
+     cluye con Nmap.
+
+     También debería tener en cuenta que se sabe que Nmap ha provocado en algu‐
+     nas  ocasiones  que alguna aplicación mal escrita se bloquee, como también
+     ha pasado con pilas TCP/IP e incluso sistemas operativos. Esto es muy  ra‐
+     ro,  pero es importante tenerlo en mente. Nunca debería utilizar Nmap con‐
+     tra sistemas de misión crítica a no ser que esté preparado para sufrir una
+     caída. Reconocemos que Nmap puede bloquear sus sistemas o redes y  hacemos
+     un  descargo  de  responsabilidad  frente a cualquier daño o problemas que
+     Nmap pueda causar.
+
+   Uso inapropiado
+     Debido al ligero riesgo de que se produzcan caídas  porque  un  black  hat
+     (persona que ataca sistemas sin autorización, N. del T.) utilice Nmap para
+     realizar un análisis antes de atacar algún sistema hay administradores que
+     se molestan y se quejan cuando se sondean sus sistemas. Así, por regla ge‐
+     neral  es  recomendable pedir permiso para hacer cualquier tipo de sondeo,
+     aún uno ligero, de una red.
+
+     Nunca debería instalar Nmap con privilegios especiales (p. ej. suid  root)
+     por razones de seguridad.
+
+   Programas de terceros
+     Este  producto  incluye  programas  desarrollados  por la Fundación Apache
+     Software Foundation[13]. También se distribuye una versión  modificada  de
+     la  librería portable de captura de paquetes Libpcap[14] conjuntamente con
+     nmap. La  versión  para  Windows  de  Nmap  utiliza  la  librería  WinPcap
+     library[15]  que  es  una  versión  derivada  de  la  libcap.  La librería
+     PCRE[16], software libre escrito por Philip Hazel, da el soporte de expre‐
+     siones regulares. Algunas de las funciones de acceso a bajo  nivel  de  la
+     red  utiliza la librería de red Libdnet[17], escrita por Dug Song. Se dis‐
+     tribuye una versión modificada con Nmap. Nmap puede, opcionalmente,  enla‐
+     zar  con  las  herramientas criptográficas OpenSSL[18] para poder hacer un
+     análisis de versiones SSL. Todos los programas de  terceros  descritos  en
+     este párrafo se distribuyen libremente bajo licencias tipo BSD.
+
+   Clasificación de control de exportación de los EEUU
+     Control  de exportación de los EEUU: Insecure.Com LLC cree que Nmap se en‐
+     cuentra dentro del capítulo US ECCN (número de clasificación de control de
+     exportación) 5D992. Esta categoría se denomina “Programas de seguridad  de
+     la  información no controlados en 5D002”. La única restricción a esta cla‐
+     sificación es AT (anti-terrorismo), que se aplica a casi todos los  bienes
+     y  deniega  la  exportación a un número reducido de naciones rebeldes como
+     Irán o Corea del Norte. Así, la exportación de Nmap no requiere de una li‐
+     cencia especial, permiso o cualquier otra autorización del gobierno.
+
+NOTAS
+      1. versión original en inglés
+         https://nmap.org/man/
+
+      2. Licencia Creative Commons Atribución
+         http://creativecommons.org/licenses/by/2.5/
+
+      3. Deteccion Remota de SO via Reconocimiento de Pila TCP/IP
+         https://nmap.org/nmap-fingerprinting-article-mx.html
+
+      4. RFC 1122
+         http://www.rfc-editor.org/rfc/rfc1122.txt
+
+      5. RFC 792
+         http://www.rfc-editor.org/rfc/rfc792.txt
+
+      6. UDP
+         http://www.rfc-editor.org/rfc/rfc768.txt
+
+      7. RFC de TCP
+         http://www.rfc-editor.org/rfc/rfc793.txt
+
+      8. RFC 959
+         http://www.rfc-editor.org/rfc/rfc959.txt
+
+      9. Nmap::Scanner
+         http://sourceforge.net/projects/nmap-scanner/
+
+     10. Nmap::Parser
+         http://www.nmapparser.com
+
+     11. en Wikipedia
+         http://es.wikipedia.org/wiki/Anexo:Proveedores_de_túneles_IPv6
+
+     12. Nmap license details
+         https://nmap.org/man/man-legal.html
+
+     13. Fundación Apache Software Foundation
+         http://www.apache.org
+
+     14. librería portable de captura de paquetes Libpcap
+         http://www.tcpdump.org
+
+     15. WinPcap library
+         http://www.winpcap.org
+
+     16. librería PCRE
+         http://www.pcre.org
+
+     17. Libdnet
+         http://libdnet.sourceforge.net
+
+     18. herramientas criptográficas OpenSSL
+         http://www.openssl.org
+
+Nmap                               19/03/2026                           NMAP(1)

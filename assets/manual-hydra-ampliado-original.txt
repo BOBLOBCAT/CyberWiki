@@ -1,0 +1,523 @@
+# Manual completo de Hydra (THC-Hydra)
+
+**Hydra** es una herramienta de fuerza bruta y prueba de credenciales contra servicios de red: SSH, FTP, HTTP, SMB, RDP, MySQL, PostgreSQL, LDAP, SMTP, POP3, IMAP y muchos más. Está pensada para auditar contraseñas débiles en sistemas **que controlas o para los que tienes autorización explícita**; usarla contra cuentas, servidores o redes ajenos puede ser ilegal y bloquear cuentas. [hydra](https://hydra.cc/blog/)
+
+```bash
+hydra [opciones] <objetivo> <módulo>
+```
+
+> **Aviso legal:** no uses Hydra para acceder a cuentas ajenas, romper contraseñas de terceros ni hacer ataques masivos. Úsala sólo en tu laboratorio, VMs, tu propio servidor o con autorización escrita del propietario.
+
+## Instalación
+
+```bash
+# Debian / Ubuntu / Kali
+sudo apt update
+sudo apt install hydra
+
+# Arch / BlackArch
+sudo pacman -S hydra
+
+# Fedora
+sudo dnf install hydra
+
+# Comprobar versión y ayuda
+hydra -h
+hydra -V
+```
+
+Hydra incluye dos binarios principales:
+
+```bash
+hydra        # versión CLI
+xhydra       # versión gráfica GTK
+```
+
+## Sintaxis básica
+
+```bash
+hydra -l usuario -P diccionario.txt <servicio>://<IP>:<puerto>
+```
+
+Ejemplo:
+
+```bash
+hydra -l admin -P /usr/share/wordlists/rockyou.txt ssh://192.168.1.10
+```
+
+Otra forma equivalente:
+
+```bash
+hydra -l admin -P /usr/share/wordlists/rockyou.txt 192.168.1.10 ssh
+```
+
+| Elemento | Significado |
+|---|---|
+| `-l admin` | Usuario fijo. |
+| `-P diccionario.txt` | Lista de contraseñas. |
+| `ssh://192.168.1.10` | Servicio y objetivo. |
+| `192.168.1.10 ssh` | Forma alternativa de indicar servicio y objetivo. |
+
+## Opciones principales
+
+| Opción | Función |
+|---|---|
+| `-l <usuario>` | Un solo usuario. |
+| `-L <archivo>` | Lista de usuarios. |
+| `-p <contraseña>` | Una sola contraseña. |
+| `-P <archivo>` | Lista de contraseñas. |
+| `-C <archivo>` | Lista combinada `usuario:contraseña`. |
+| `-M <archivo>` | Lista de objetivos. |
+| `-t <n>` | Tareas paralelas. |
+| `-V` | Muestra cada intento. |
+| `-v` | Verbosidad. |
+| `-d` | Depuración. |
+| `-f` | Detiene al encontrar la primera credencial válida por host. |
+| `-F` | Detiene al encontrar la primera credencial válida global. |
+| `-o <archivo>` | Guarda resultados. |
+| `-b <formato>` | Formato de salida: `text`, `json`, `jsonv2`. |
+| `-e nsr` | Prueba contraseñas nulas, mismas que el login y reverso. |
+| `-s <puerto>` | Puerto personalizado. |
+| `-S` | Usa SSL/TLS. |
+| `-6` | Fuerza IPv6. |
+| `-R` | Reanuda un ataque interrumpido. |
+
+## Usuarios y contraseñas
+
+```bash
+# Un usuario, lista de contraseñas
+hydra -l admin -P /usr/share/wordlists/rockyou.txt ssh://192.168.1.10
+
+# Lista de usuarios, una contraseña
+hydra -L usuarios.txt -p Password123 ssh://192.168.1.10
+
+# Lista de usuarios y lista de contraseñas
+hydra -L usuarios.txt -P /usr/share/wordlists/rockyou.txt ssh://192.168.1.10
+
+# Lista combinada usuario:contraseña
+hydra -C credenciales.txt ssh://192.168.1.10
+```
+
+Ejemplo de `usuarios.txt`:
+
+```text
+admin
+root
+usuario
+test
+```
+
+Ejemplo de `credenciales.txt`:
+
+```text
+admin:admin
+root:root
+usuario:password
+test:test
+```
+
+## Servicios compatibles
+
+Hydra soporta muchos protocolos. Algunos de los más usados:
+
+```text
+ssh, ftp, sftp, http-get, http-post-form, https-get, https-post-form,
+smb, rdp, vnc, mysql, mssql, postgresql, oracle, mongodb, redis,
+ldap2, ldap3, smtp, pop3, imap, telnet, rsh, rexec, svn, cvs,
+socks5, socks4, afp, cvs, firebird, memcached, redis
+```
+
+Para ver todos los módulos disponibles:
+
+```bash
+hydra -h
+```
+
+## SSH
+
+```bash
+# Un usuario
+hydra -l root -P /usr/share/wordlists/rockyou.txt ssh://192.168.1.10
+
+# Lista de usuarios
+hydra -L usuarios.txt -P /usr/share/wordlists/rockyou.txt ssh://192.168.1.10
+
+# Puerto personalizado
+hydra -l root -P /usr/share/wordlists/rockyou.txt -s 2222 ssh://192.168.1.10
+
+# Con SSL
+hydra -l root -P /usr/share/wordlists/rockyou.txt -S ssh://192.168.1.10
+
+# Detener al primer acierto
+hydra -l root -P /usr/share/wordlists/rockyou.txt -f ssh://192.168.1.10
+
+# Guardar resultados
+hydra -l root -P /usr/share/wordlists/rockyou.txt -o ssh_resultados.txt ssh://192.168.1.10
+```
+
+## FTP
+
+```bash
+hydra -l admin -P /usr/share/wordlists/rockyou.txt ftp://192.168.1.10
+
+# Puerto 2121
+hydra -l admin -P /usr/share/wordlists/rockyou.txt -s 2121 ftp://192.168.1.10
+
+# Con SSL
+hydra -l admin -P /usr/share/wordlists/rockyou.txt -S ftps://192.168.1.10
+```
+
+## HTTP Basic Auth
+
+```bash
+hydra -l admin -P /usr/share/wordlists/rockyou.txt http-get://192.168.1.10/admin
+
+# Con SSL
+hydra -l admin -P /usr/share/wordlists/rockyou.txt https-get://192.168.1.10/admin
+```
+
+## HTTP POST form
+
+Este es el caso más común: formularios de login web.
+
+```bash
+hydra -l admin -P /usr/share/wordlists/rockyou.txt \
+  192.168.1.10 http-post-form \
+  "/login.php:usuario=^USER^&password=^PASS^:F=incorrect"
+```
+
+Formato:
+
+```text
+ruta:parámetros:mensaje_de_fallo
+```
+
+Ejemplo:
+
+```text
+/login.php:usuario=^USER^&password=^PASS^:F=incorrect
+```
+
+- `^USER^` se sustituye por cada usuario.
+- `^PASS^` se sustituye por cada contraseña.
+- `F=incorrect` indica el texto que aparece cuando el login falla.
+
+Ejemplo con SSL:
+
+```bash
+hydra -l admin -P /usr/share/wordlists/rockyou.txt \
+  https-post-form \
+  "192.168.1.10/login.php:usuario=^USER^&password=^PASS^:F=incorrect"
+```
+
+## SMB
+
+```bash
+hydra -l admin -P /usr/share/wordlists/rockyou.txt smb://192.168.1.10
+
+# Con dominio
+hydra -l admin -P /usr/share/wordlists/rockyou.txt \
+  -m DOMAIN=empresa.local smb://192.168.1.10
+```
+
+## RDP
+
+```bash
+hydra -l administrador -P /usr/share/wordlists/rockyou.txt rdp://192.168.1.10
+
+# Puerto personalizado
+hydra -l administrador -P /usr/share/wordlists/rockyou.txt -s 3389 rdp://192.168.1.10
+```
+
+## MySQL / PostgreSQL
+
+```bash
+# MySQL
+hydra -l root -P /usr/share/wordlists/rockyou.txt mysql://192.168.1.10
+
+# PostgreSQL
+hydra -l postgres -P /usr/share/wordlists/rockyou.txt postgres://192.168.1.10
+```
+
+## LDAP
+
+```bash
+hydra -L usuarios.txt -P /usr/share/wordlists/rockyou.txt ldap2://192.168.1.10
+hydra -L usuarios.txt -P /usr/share/wordlists/rockyou.txt ldap3://192.168.1.10
+```
+
+## SMTP / POP3 / IMAP
+
+```bash
+# SMTP
+hydra -l usuario@dominio.com -P /usr/share/wordlists/rockyou.txt smtp://mail.dominio.com
+
+# POP3
+hydra -l usuario@dominio.com -P /usr/share/wordlists/rockyou.txt pop3://mail.dominio.com
+
+# IMAP
+hydra -l usuario@dominio.com -P /usr/share/wordlists/rockyou.txt imap://mail.dominio.com
+```
+
+## VNC
+
+```bash
+hydra -P /usr/share/wordlists/rockyou.txt vnc://192.168.1.10
+```
+
+VNC normalmente no usa usuario, sólo contraseña.
+
+## Velocidad y paralelismo
+
+```bash
+# 4 tareas paralelas
+hydra -l admin -P /usr/share/wordlists/rockyou.txt -t 4 ssh://192.168.1.10
+
+# 16 tareas paralelas
+hydra -l admin -P /usr/share/wordlists/rockyou.txt -t 16 ssh://192.168.1.10
+
+# Máximo por defecto
+hydra -l admin -P /usr/share/wordlists/rockyou.txt -t 64 ssh://192.168.1.10
+```
+
+| Servicio | Tareas recomendadas |
+|---|---:|
+| SSH | 4–16 |
+| FTP | 8–32 |
+| HTTP | 16–64 |
+| SMB | 4–16 |
+| RDP | 1–4 |
+| MySQL | 4–16 |
+| LDAP | 4–16 |
+
+No subas `-t` demasiado: puedes provocar bloqueos, errores, falsos negativos o caída del servicio.
+
+## Detener al primer acierto
+
+```bash
+# Detiene por host
+hydra -l admin -P /usr/share/wordlists/rockyou.txt -f ssh://192.168.1.10
+
+# Detiene globalmente
+hydra -l admin -P /usr/share/wordlists/rockyou.txt -F ssh://192.168.1.10
+```
+
+`-f` es útil cuando sólo hay un objetivo; `-F` cuando hay varios objetivos y quieres parar al primer acierto global.
+
+## Guardar resultados
+
+```bash
+# Guardar en texto
+hydra -l admin -P /usr/share/wordlists/rockyou.txt -o resultados.txt ssh://192.168.1.10
+
+# Guardar en JSON
+hydra -l admin -P /usr/share/wordlists/rockyou.txt -b json -o resultados.json ssh://192.168.1.10
+
+# Guardar en JSON v2
+hydra -l admin -P /usr/share/wordlists/rockyou.txt -b jsonv2 -o resultados.json ssh://192.168.1.10
+```
+
+## Reanudar ataque
+
+```bash
+# Reanudar
+hydra -R
+```
+
+Hydra guarda un archivo de restauración; `-R` reanuda el ataque interrumpido.
+
+## Probar contraseñas especiales
+
+```bash
+# Probar: sin contraseña, misma que usuario, reverso
+hydra -l admin -P /usr/share/wordlists/rockyou.txt -e nsr ssh://192.168.1.10
+```
+
+| Letra | Significado |
+|---|---|
+| `n` | Contraseña nula. |
+| `s` | Contraseña igual que el usuario. |
+| `r` | Contraseña invertida del usuario. |
+
+## Múltiples objetivos
+
+```bash
+# Lista de objetivos
+hydra -l admin -P /usr/share/wordlists/rockyou.txt -M objetivos.txt ssh
+```
+
+Ejemplo de `objetivos.txt`:
+
+```text
+192.168.1.10
+192.168.1.11
+192.168.1.12
+```
+
+También puedes usar CIDR:
+
+```bash
+hydra -l admin -P /usr/share/wordlists/rockyou.txt -M objetivos.txt ssh
+```
+
+## Diccionarios
+
+```bash
+# Listas habituales en Kali
+ls /usr/share/wordlists/
+ls /usr/share/wordlists/rockyou.txt.gz
+
+# Descomprimir rockyou
+sudo gunzip /usr/share/wordlists/rockyou.txt.gz
+
+# Usar diccionario
+hydra -l admin -P /usr/share/wordlists/rockyou.txt ssh://192.168.1.10
+```
+
+Para generar diccionarios:
+
+```bash
+# Con crunch
+crunch 8 12 abcdefghijklmnopqrstuvwxyz -o diccionario.txt
+
+# Con John the Ripper
+john --wordlist=base.txt --rules --stdout > diccionario.txt
+```
+
+## Ejemplos reales
+
+### SSH
+
+```bash
+hydra -l root -P /usr/share/wordlists/rockyou.txt -t 4 -f ssh://192.168.1.10
+```
+
+### FTP
+
+```bash
+hydra -l admin -P /usr/share/wordlists/rockyou.txt -t 8 ftp://192.168.1.10
+```
+
+### HTTP POST
+
+```bash
+hydra -l admin -P /usr/share/wordlists/rockyou.txt \
+  192.168.1.10 http-post-form \
+  "/login.php:usuario=^USER^&password=^PASS^:F=incorrect"
+```
+
+### SMB
+
+```bash
+hydra -l admin -P /usr/share/wordlists/rockyou.txt -t 4 smb://192.168.1.10
+```
+
+### RDP
+
+```bash
+hydra -l administrador -P /usr/share/wordlists/rockyou.txt -t 2 rdp://192.168.1.10
+```
+
+### MySQL
+
+```bash
+hydra -l root -P /usr/share/wordlists/rockyou.txt -t 4 mysql://192.168.1.10
+```
+
+## Lectura de resultados
+
+```bash
+[22][ssh] host: 192.168.1.10   login: root   password: toor
+```
+
+| Campo | Significado |
+|---|---|
+| `[22]` | Puerto. |
+| `[ssh]` | Servicio. |
+| `host` | IP o dominio. |
+| `login` | Usuario válido. |
+| `password` | Contraseña válida. |
+
+## Errores frecuentes
+
+| Problema | Causa probable | Solución |
+|---|---|---|
+| No encuentra credenciales | Diccionario incorrecto o bloqueo | Revisa usuario, puerto, servicio y diccionario. |
+| Demasiados errores | Demasiadas tareas paralelas | Baja `-t`. |
+| Servicio no responde | Puerto cerrado o firewall | Comprueba con `nmap`. |
+| HTTP POST falla | Formato incorrecto | Revisa ruta, parámetros y mensaje de fallo. |
+| SSH tarda mucho | Demasiadas tareas paralelas | Usa `-t 4` o `-t 8`. |
+| RDP falla | Bloqueo de cuenta | Usa `-t 1` o `-t 2`. |
+
+## Buenas prácticas
+
+- Usa un laboratorio aislado: VMs, Docker o red interna.
+- Empieza con pocos intentos y pocas tareas paralelas.
+- Usa diccionarios pequeños primero.
+- Guarda resultados con `-o`.
+- No uses Hydra contra servicios de producción sin autorización.
+- No uses contraseñas filtradas contra cuentas ajenas.
+- Documenta cada comando, objetivo, diccionario y resultado.
+
+## Comandos de referencia rápida
+
+```bash
+# SSH
+hydra -l root -P /usr/share/wordlists/rockyou.txt ssh://192.168.1.10
+
+# FTP
+hydra -l admin -P /usr/share/wordlists/rockyou.txt ftp://192.168.1.10
+
+# HTTP POST
+hydra -l admin -P /usr/share/wordlists/rockyou.txt \
+  192.168.1.10 http-post-form \
+  "/login.php:usuario=^USER^&password=^PASS^:F=incorrect"
+
+# SMB
+hydra -l admin -P /usr/share/wordlists/rockyou.txt smb://192.168.1.10
+
+# RDP
+hydra -l administrador -P /usr/share/wordlists/rockyou.txt rdp://192.168.1.10
+
+# MySQL
+hydra -l root -P /usr/share/wordlists/rockyou.txt mysql://192.168.1.10
+
+# Guardar resultados
+hydra -l admin -P /usr/share/wordlists/rockyou.txt -o resultados.txt ssh://192.168.1.10
+```
+
+## Dónde está “todo”
+
+Hydra **sí tiene manual completo en terminal**:
+
+```bash
+man hydra
+hydra -h
+hydra -V
+```
+
+La ayuda de `hydra -h` muestra todos los módulos, opciones y ejemplos; `man hydra` da la referencia completa. [hydra](https://hydra.cc/blog/)
+
+## Respuesta directa
+
+Hydra **sí tiene manual en terminal**:
+
+```bash
+man hydra
+hydra -h
+hydra -V
+```
+
+Y para ver todos los servicios soportados:
+
+```bash
+hydra -h | less
+```
+
+El comando más útil para empezar es:
+
+```bash
+hydra -l admin -P /usr/share/wordlists/rockyou.txt ssh://192.168.1.10
+```
+
+La ayuda de `hydra -h` es la referencia más práctica; `man hydra` es la referencia completa. [hydra](https://hydra.cc/blog/)

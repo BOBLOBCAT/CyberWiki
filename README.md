@@ -1,0 +1,1 @@
+CyberWiki v0.9 — Abrir index.html directamente, sin servidor ni conexión. Conserva todos los recursos y exámenes de v0.8. Wireshark ampliado a 23 capítulos, 269352 campos, 3160 protocolos, constructor de filtros y simulador de paquetes. Los datos se guardan en localStorage del navegador.

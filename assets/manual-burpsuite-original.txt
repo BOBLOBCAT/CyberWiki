@@ -1,0 +1,598 @@
+# Manual completo de Burp Suite
+
+**Burp Suite** es una plataforma de PortSwigger para auditar aplicaciones web y APIs. Actúa como un proxy entre tu navegador y el objetivo: intercepta, inspecciona, modifica y reenvía peticiones HTTP/HTTPS; además incluye Repeater, Intruder, Decoder, Comparer, Sequencer, extensiones y, en las ediciones de pago, escáner automatizado. [portswigger](https://portswigger.net/burp/documentation/desktop/getting-started)
+
+> **Aviso legal:** usa Burp sólo contra laboratorios propios, VMs, aplicaciones de práctica —por ejemplo PortSwigger Web Security Academy— o sistemas con autorización explícita. Un escáner puede generar muchas peticiones, modificar datos o provocar errores en aplicaciones reales.
+
+## Ediciones
+
+| Edición | Uso principal |
+|---|---|
+| **Community Edition** | Gratuita; proxy, Repeater, Decoder, Comparer, Intruder limitado. |
+| **Professional** | De pago; añade escáner avanzado, Intruder completo, Collaborator, guardado de proyectos y más. |
+| **Enterprise** | Escaneo automatizado a escala, programado y colaborativo. |
+
+Burp Suite Enterprise incluye Burp Suite DAST y Burp AT; DAST ejecuta escaneos automatizados de sitios y APIs, mientras que AT ejecuta pruebas agénticas adaptativas. [portswigger](https://portswigger.net/burp/documentation/platform)
+
+## Instalación
+
+```bash
+# Kali Linux
+sudo apt update
+sudo apt install burpsuite
+
+# Arch / BlackArch
+sudo pacman -S burpsuite
+
+# Fedora
+sudo dnf install burpsuite
+
+# Ejecutar
+burpsuite
+```
+
+Para la versión más reciente, descárgala desde PortSwigger e instálala con el instalador oficial. La documentación oficial incluye un tutorial interactivo que cubre instalación, proxy, modificación de peticiones, scope, Repeater y primer escaneo. [portswigger](https://portswigger.net/burp/documentation/desktop/getting-started)
+
+## Primer arranque
+
+1. Abre Burp Suite.
+2. Crea un **Temporary project** o un proyecto persistente.
+3. Elige la configuración por defecto.
+4. Ve a **Proxy > Proxy settings**.
+5. Comprueba que escucha en `127.0.0.1:8080`.
+6. Configura el proxy del navegador.
+
+Burp escucha por defecto en:
+
+```text
+127.0.0.1:8080
+```
+
+## Configurar el navegador
+
+### Firefox
+
+1. Abre **Settings**.
+2. Busca **Network Settings**.
+3. Pulsa **Settings**.
+4. Selecciona **Manual proxy configuration**.
+5. Configura:
+
+```text
+HTTP Proxy: 127.0.0.1
+Port: 8080
+```
+
+6. Marca **Also use this proxy for HTTPS**.
+7. Guarda.
+
+### Chrome / Chromium
+
+```bash
+google-chrome --proxy-server="http=127.0.0.1:8080;https=127.0.0.1:8080"
+chromium --proxy-server="http=127.0.0.1:8080;https=127.0.0.1:8080"
+```
+
+## Instalar certificado CA
+
+Para interceptar HTTPS, Burp genera un certificado CA que debes confiar en el navegador.
+
+1. Con el proxy activo, abre:
+
+```text
+http://burpsuite
+```
+
+2. Descarga `cacert.der`.
+3. En Firefox: **Settings > Privacy & Security > Certificates > View Certificates > Import**.
+4. Importa `cacert.der`.
+5. Marca **Trust this CA to identify websites**.
+
+## Proxy
+
+**Proxy** intercepta tráfico entre navegador y servidor.
+
+```text
+Navegador -> Burp Proxy -> Servidor web
+```
+
+### Intercept
+
+1. Ve a **Proxy > Intercept**.
+2. Pulsa **Intercept is on**.
+3. Navega por la web objetivo.
+4. Burp pausa la petición.
+5. Modifica parámetros, cabeceras o cuerpo.
+6. Pulsa **Forward** para enviarla.
+
+### HTTP history
+
+Muestra todas las peticiones y respuestas que han pasado por Burp.
+
+```text
+Proxy > HTTP history
+```
+
+Puedes filtrar por:
+
+- Método: GET, POST, PUT, DELETE.
+- Dominio.
+- Código de estado.
+- Tipo MIME.
+- Parámetros.
+- Cookies.
+
+### WebSockets history
+
+Muestra tráfico WebSocket.
+
+```text
+Proxy > WebSockets history
+```
+
+## Target
+
+**Target** organiza el alcance de la prueba.
+
+```text
+Target > Site map
+```
+
+### Site map
+
+Muestra la estructura de la aplicación: dominios, rutas, parámetros, peticiones y respuestas.
+
+### Scope
+
+Define qué dominios están en alcance.
+
+```text
+Target > Scope
+```
+
+Ejemplo:
+
+```text
+https://objetivo.local
+```
+
+Puedes añadir reglas:
+
+```text
+Host: objetivo.local
+```
+
+Para evitar escanear dominios externos por accidente, activa:
+
+```text
+Filter: Show only in-scope items
+```
+
+## Repeater
+
+**Repeater** permite reenviar y modificar una petición manualmente tantas veces como quieras.
+
+```text
+Proxy > HTTP history > clic derecho > Send to Repeater
+```
+
+O:
+
+```text
+Target > Site map > clic derecho > Send to Repeater
+```
+
+### Uso básico
+
+1. Envía una petición a Repeater.
+2. Modifica parámetros.
+3. Pulsa **Send**.
+4. Observa la respuesta.
+5. Repite con variaciones.
+
+Ejemplo:
+
+```http
+GET /producto.php?id=1 HTTP/1.1
+Host: objetivo.local
+```
+
+Prueba:
+
+```http
+GET /producto.php?id=1' HTTP/1.1
+Host: objetivo.local
+```
+
+O:
+
+```http
+GET /producto.php?id=1 OR 1=1 HTTP/1.1
+Host: objetivo.local
+```
+
+Repeater es la herramienta principal para pruebas manuales de SQLi, XSS, IDOR, SSRF, lógica y autenticación.
+
+## Intruder
+
+**Intruder** automatiza ataques personalizados sobre una petición: fuerza bruta, fuzzing, enumeración y prueba de parámetros.
+
+```text
+Proxy > HTTP history > clic derecho > Send to Intruder
+```
+
+### Tipos de ataque
+
+| Tipo | Uso |
+|---|---|
+| **Sniper** | Un payload por posición; el más común. |
+| **Battering ram** | El mismo payload en todas las posiciones. |
+| **Pitchfork** | Un payload distinto por posición, en paralelo. |
+| **Cluster bomb** | Combina todas las combinaciones de payloads. |
+
+### Payload positions
+
+1. Envía petición a Intruder.
+2. Ve a **Positions**.
+3. Selecciona texto y pulsa **Add §**.
+4. Ve a **Payloads**.
+5. Carga diccionario.
+6. Pulsa **Start attack**.
+
+Ejemplo:
+
+```http
+POST /login.php HTTP/1.1
+Host: objetivo.local
+Content-Type: application/x-www-form-urlencoded
+
+usuario=admin&password=§password§
+```
+
+### Payloads
+
+```text
+Intruder > Payloads > Payload set 1 > Load
+```
+
+Puedes usar:
+
+- Lista simple.
+- Lista de archivos.
+- Rangos numéricos.
+- Fuerza bruta de caracteres.
+- Fechas.
+- Nombres de usuario.
+- Contraseñas.
+- Fuzzing lists.
+
+## Decoder
+
+**Decoder** codifica y decodifica datos.
+
+```text
+Decoder
+```
+
+Formatos habituales:
+
+- Base64.
+- URL encode.
+- HTML entity.
+- Hex.
+- Binary.
+- JWT.
+- Gzip.
+- Unicode.
+
+Ejemplo:
+
+```text
+YWRtaW46YWRtaW4=
+```
+
+Decodificado en Base64:
+
+```text
+admin:admin
+```
+
+## Comparer
+
+**Comparer** compara dos respuestas o peticiones.
+
+```text
+Comparer
+```
+
+Útil para:
+
+- Diferencias entre respuestas.
+- Detección de IDOR.
+- Comparar respuestas de usuarios distintos.
+- Comparar respuestas con y sin token.
+- Comparar respuestas antes y después de una acción.
+
+## Sequencer
+
+**Sequencer** analiza la aleatoriedad de tokens, cookies o IDs.
+
+```text
+Sequencer
+```
+
+Útil para detectar:
+
+- Tokens predecibles.
+- Cookies de sesión débiles.
+- IDs de reset de contraseña predecibles.
+- Tokens CSRF débiles.
+
+## Logger
+
+**Logger** registra todo el tráfico HTTP/S que pasa por Burp, incluso fuera del proxy.
+
+```text
+Logger
+```
+
+Útil para:
+
+- Depurar extensiones.
+- Revisar tráfico completo.
+- Auditar peticiones que no pasaron por Proxy.
+- Analizar tráfico de aplicaciones móviles.
+
+## Scanner
+
+**Scanner** está disponible en Burp Suite Professional y Enterprise.
+
+```text
+Dashboard > New scan
+```
+
+Tipos de escaneo:
+
+- **Active scan**: envía payloads y prueba vulnerabilidades.
+- **Passive scan**: analiza respuestas sin enviar payloads.
+- **Crawl**: descubre rutas y parámetros.
+- **Audit**: busca vulnerabilidades.
+
+Para lanzar un escaneo:
+
+```text
+Target > Site map > clic derecho > Scan
+```
+
+O:
+
+```text
+Dashboard > New scan
+```
+
+## Collaborator
+
+**Collaborator** detecta interacciones externas: DNS, HTTP y SMTP.
+
+Útil para:
+
+- SSRF.
+- XXE.
+- Blind SQLi.
+- Blind XSS.
+- Out-of-band data exfiltration.
+
+```text
+Collaborator
+```
+
+Genera un dominio único:
+
+```text
+abc123.burpcollaborator.net
+```
+
+Ejemplo SSRF:
+
+```http
+GET /fetch?url=http://abc123.burpcollaborator.net HTTP/1.1
+Host: objetivo.local
+```
+
+Si el servidor hace una petición a ese dominio, Collaborator lo registra.
+
+## Extensiones
+
+```text
+Extensions > BApp Store
+```
+
+Extensiones útiles:
+
+| Extensión | Función |
+|---|---|
+| **Autorize** | Detecta fallos de autorización. |
+| **Authz** | Prueba autorización entre usuarios. |
+| **Param Miner** | Descubre parámetros ocultos. |
+| **Turbo Intruder** | Intruder rápido para ataques masivos. |
+| **JWT Editor** | Manipula y prueba JWT. |
+| **Collaborator Everywhere** | Detecta SSRF y XXE. |
+| **Active Scan++** | Añade comprobaciones al escáner. |
+| **Backslash Powered Scanner** | Detecta inyecciones avanzadas. |
+| **Retire.js** | Detecta librerías JS vulnerables. |
+| **Logger++** | Registro avanzado de tráfico. |
+
+## Atajos útiles
+
+| Atajo | Acción |
+|---|---|
+| `Ctrl + Shift + D` | Dashboard. |
+| `Ctrl + Shift + T` | Target. |
+| `Ctrl + Shift + P` | Proxy. |
+| `Ctrl + Shift + R` | Repeater. |
+| `Ctrl + Shift + I` | Intruder. |
+| `Ctrl + Shift + E` | Decoder. |
+| `Ctrl + Shift + C` | Comparer. |
+| `Ctrl + Shift + S` | Sequencer. |
+| `Ctrl + R` | Enviar a Repeater. |
+| `Ctrl + I` | Enviar a Intruder. |
+| `Ctrl + Shift + F` | Enviar a Comparer. |
+| `Ctrl + U` | URL encode. |
+| `Ctrl + Shift + U` | URL decode. |
+| `Ctrl + B` | Base64 encode. |
+| `Ctrl + Shift + B` | Base64 decode. |
+
+## Flujo de pentest web
+
+```text
+1. Configurar proxy
+2. Definir scope
+3. Navegar la aplicación
+4. Revisar Site map
+5. Enviar peticiones a Repeater
+6. Probar vulnerabilidades manualmente
+7. Usar Intruder para fuzzing
+8. Usar Collaborator para SSRF/XXE
+9. Usar Scanner si tienes Pro
+10. Documentar hallazgos
+```
+
+## Ejemplos prácticos
+
+### Probar IDOR
+
+```http
+GET /perfil.php?id=1 HTTP/1.1
+Host: objetivo.local
+Cookie: session=abc123
+```
+
+Cambia:
+
+```http
+GET /perfil.php?id=2 HTTP/1.1
+Host: objetivo.local
+Cookie: session=abc123
+```
+
+Si ves datos de otro usuario, puede ser IDOR.
+
+### Probar SQLi
+
+```http
+GET /producto.php?id=1 HTTP/1.1
+Host: objetivo.local
+```
+
+Prueba:
+
+```http
+GET /producto.php?id=1' HTTP/1.1
+Host: objetivo.local
+```
+
+O:
+
+```http
+GET /producto.php?id=1 OR 1=1 HTTP/1.1
+Host: objetivo.local
+```
+
+### Probar XSS
+
+```http
+POST /comentario.php HTTP/1.1
+Host: objetivo.local
+Content-Type: application/x-www-form-urlencoded
+
+comentario=<script>alert(1)</script>
+```
+
+### Probar SSRF
+
+```http
+POST /fetch.php HTTP/1.1
+Host: objetivo.local
+Content-Type: application/x-www-form-urlencoded
+
+url=http://127.0.0.1:8080
+```
+
+O:
+
+```http
+url=http://abc123.burpcollaborator.net
+```
+
+### Probar JWT
+
+```http
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
+
+Usa **JWT Editor** para modificar el payload y probar algoritmos débiles.
+
+## Buenas prácticas
+
+- Define siempre el **scope** antes de empezar.
+- No escanees dominios externos por accidente.
+- Usa Repeater antes que Intruder para entender la lógica.
+- Usa Intruder sólo cuando ya entiendes la petición.
+- Guarda evidencias: petición, respuesta, captura y explicación.
+- No uses payloads destructivos en producción.
+- Usa extensiones con cuidado: pueden modificar tráfico.
+- Revisa siempre las respuestas, no sólo los códigos HTTP.
+
+## Comandos de referencia rápida
+
+```bash
+# Abrir Burp
+burpsuite
+
+# Abrir con proxy en otro puerto
+burpsuite --proxy-port=8081
+
+# Abrir sin proyecto persistente
+burpsuite --project-file=/tmp/temp.burp
+
+# Abrir con configuración
+burpsuite --config-file=burp.json
+```
+
+## Dónde está “todo”
+
+Burp Suite **sí tiene documentación oficial muy completa**:
+
+```text
+https://portswigger.net/burp/documentation/desktop
+https://portswigger.net/burp/documentation/desktop/getting-started
+https://portswigger.net/burp/documentation/desktop/tools/proxy
+https://portswigger.net/burp/documentation/desktop/tools/repeater
+https://portswigger.net/burp/documentation/desktop/tools/intruder
+https://portswigger.net/burp/documentation/desktop/tools/decoder
+https://portswigger.net/burp/documentation/desktop/tools/comparer
+https://portswigger.net/burp/documentation/desktop/tools/sequencer
+https://portswigger.net/burp/documentation/desktop/tools/scanner
+https://portswigger.net/burp/documentation/desktop/tools/collaborator
+```
+
+La documentación oficial de PortSwigger incluye guías por herramienta, tutorial interactivo, documentación de extensiones y documentación de la plataforma Enterprise. [portswigger](https://portswigger.net/burp/documentation/desktop/getting-started)
+
+## Respuesta directa
+
+Burp Suite **no tiene un `man burpsuite` completo** como Nmap o Aircrack-ng. Su “manual” es la interfaz gráfica + documentación web oficial de PortSwigger.
+
+Para empezar:
+
+```text
+1. Proxy -> interceptar tráfico
+2. Target -> definir scope
+3. Repeater -> modificar y reenviar peticiones
+4. Intruder -> fuzzing y fuerza bruta
+5. Decoder -> codificar/decodificar
+6. Comparer -> comparar respuestas
+7. Collaborator -> SSRF/XXE
+8. Extensions -> ampliar funciones
+```
+
+La documentación oficial es la referencia más completa y está organizada por herramienta. [portswigger](https://portswigger.net/burp/documentation/desktop/getting-started)

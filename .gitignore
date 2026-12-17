@@ -1,0 +1,40 @@
+﻿
+# Node.js
+node_modules/
+.next/
+out/
+dist/
+build/
+.vercel/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Private security research data
+data/private/
+captures/private/
+reports/private/
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary files
+*.log
+*.tmp
+*.bak
+
+# System files
+Thumbs.db
+.DS_Store

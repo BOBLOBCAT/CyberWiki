@@ -1,0 +1,456 @@
+# Manual de Aircrack-ng
+
+**Aircrack-ng** es una suite de auditoría Wi‑Fi de línea de comandos para monitorizar redes, capturar paquetes, comprobar capacidades de tarjetas, inyectar tráfico y evaluar cifrados WEP y WPA/WPA2-PSK. Está diseñada para pruebas de seguridad **autorizadas** —tu propio laboratorio, red de casa o cliente con permiso—; la desautenticación, la inyección de paquetes y el uso de diccionarios pueden interrumpir redes y son ilegales sin autorización. [aircrack-ng](https://www.aircrack-ng.org/doku)
+
+```bash
+aircrack-ng [opciones] <archivo(s)_de_captura>
+```
+
+Aircrack-ng no es un solo programa: es una suite formada por `airmon-ng`, `airodump-ng`, `aireplay-ng`, `airbase-ng`, `aircrack-ng`, `airolib-ng`, `packetforge-ng`, `besside-ng`, `wesside-ng`, `airdecap-ng`, `airdecloak-ng`, `airserv-ng`, `airtun-ng`, `airgraph-ng` y otros. Cada herramienta tiene su propia man page. [aircrack-ng](https://www.aircrack-ng.org/doku)
+
+> **Aviso legal:** no uses Aircrack-ng contra redes ajenas. Para practicar, monta un AP de laboratorio con tu propio router, hotspot o máquina virtual; usa contraseñas que tú mismo conozcas y documenta siempre el alcance de la prueba.
+
+## Instalación
+
+```bash
+# Debian / Ubuntu / Kali
+sudo apt update
+sudo apt install aircrack-ng
+
+# Arch / BlackArch
+sudo pacman -S aircrack-ng
+
+# Fedora
+sudo dnf install aircrack-ng
+
+# Comprobar versión
+aircrack-ng --help
+airmon-ng --help
+airodump-ng --help
+aireplay-ng --help
+```
+
+La suite funciona principalmente en Linux, aunque también existe para Windows, macOS, BSD y otros sistemas; la versión de Windows requiere DLLs específicas del adaptador inalámbrico y no recibe soporte oficial. [aircrack-ng](https://www.aircrack-ng.org/doku)
+
+## Hardware necesario
+
+Para monitorizar e inyectar, necesitas un adaptador Wi‑Fi compatible con **modo monitor** y, para muchas técnicas, **inyección de paquetes**. No todas las tarjetas internas lo permiten; los adaptadores USB con chipsets como Atheros, Realtek RTL8812AU o Ralink suelen ser opciones habituales en laboratorios.
+
+```bash
+# Ver interfaces inalámbricas
+ip link
+iw dev
+
+# Ver chipset y driver
+lsusb
+lspci -k
+iw dev wlan0 info
+
+# Comprobar modo monitor y capacidades
+sudo airmon-ng check
+sudo airmon-ng
+```
+
+Aircrack-ng incluye utilidades para comprobar la capacidad de captura e inyección de la tarjeta y el driver. [aircrack-ng](https://www.aircrack-ng.org/doku)
+
+## Modo monitor
+
+El modo monitor permite escuchar tráfico Wi‑Fi sin asociarte a una red. No equivale a “modo promiscuo” en Ethernet: en Wi‑Fi permite capturar frames del canal seleccionado, incluidos frames de gestión y datos.
+
+```bash
+# Comprobar procesos que pueden interferir
+sudo airmon-ng check
+
+# Activar modo monitor
+sudo airmon-ng start wlan0
+
+# Normalmente crea wlan0mon
+ip link
+iw dev
+
+# Escanear todas las redes
+sudo airodump-ng wlan0mon
+
+# Volver a modo gestionado
+sudo airmon-ng stop wlan0mon
+```
+
+`airmon-ng start wlan0` crea habitualmente una interfaz de monitorización, por ejemplo `wlan0mon`; después `airodump-ng wlan0mon` permite observar APs y clientes. [incibe](https://www.incibe.es/sites/default/files/contenidos/webinars/webinar_reforzando_seguridad_wifi_ejercicios.pdf)
+
+## Escanear redes
+
+```bash
+# Escaneo general
+sudo airodump-ng wlan0mon
+
+# Guardar captura, CSV y Kismet CSV
+sudo airodump-ng wlan0mon -w captura
+
+# Filtrar por BSSID
+sudo airodump-ng wlan0mon --bssid AA:BB:CC:DD:EE:FF
+
+# Filtrar por canal
+sudo airodump-ng wlan0mon -c 6
+
+# Filtrar por banda
+sudo airodump-ng wlan0mon --band abg
+
+# Sólo clientes asociados a un AP
+sudo airodump-ng wlan0mon --bssid AA:BB:CC:DD:EE:FF -c 6
+
+# Guardar sólo IVs, útil para WEP
+sudo airodump-ng wlan0mon --bssid AA:BB:CC:DD:EE:FF -c 6 -w wep --ivs
+
+# Guardar captura completa para WPA
+sudo airodump-ng wlan0mon --bssid AA:BB:CC:DD:EE:FF -c 6 -w wpa
+```
+
+| Opción de `airodump-ng` | Función |
+|---|---|
+| `-w nombre` | Guarda archivos de captura con ese prefijo. |
+| `--bssid` | Filtra por MAC del punto de acceso. |
+| `-c` | Fija canal. |
+| `--band` | Selecciona banda: `a`, `b`, `g` o `abg`. |
+| `--ivs` | Guarda sólo vectores de inicialización. |
+| `--write-interval` | Intervalo de escritura de archivos de salida. |
+
+## Capturar handshakes WPA/WPA2
+
+Para romper una WPA/WPA2-PSK con Aircrack-ng necesitas capturar un handshake EAPOL de cuatro mensajes —o un PMKID en algunos escenarios— y luego probar contraseñas candidatas con un diccionario. Aircrack-ng no “descifra” la contraseña por fuerza bruta directa: comprueba candidatas contra el material capturado. [aircrack-ng](https://www.aircrack-ng.org/doku.php?id=es:aircrack-ng)
+
+```bash
+# 1. Escanear y localizar el AP
+sudo airodump-ng wlan0mon
+
+# 2. Capturar el AP objetivo
+sudo airodump-ng wlan0mon \
+  --bssid AA:BB:CC:DD:EE:FF \
+  -c 6 \
+  -w handshake
+
+# 3. En otra terminal, provocar reconexión de un cliente autorizado
+sudo aireplay-ng -0 1 -a AA:BB:CC:DD:EE:FF -c MAC_CLIENTE wlan0mon
+
+# 4. Comprobar si hay handshake
+aircrack-ng handshake*.cap
+```
+
+En la salida de `airodump-ng`, busca una línea como:
+
+```text
+WPA handshake: AA:BB:CC:DD:EE:FF
+```
+
+Eso indica que se capturó un handshake. La desautenticación debe hacerse sólo contra equipos y redes propios o autorizados; basta normalmente con una o pocas tramas, y puede desconectar temporalmente al cliente.
+
+## Crackear WPA/WPA2-PSK
+
+```bash
+# Ataque con diccionario
+aircrack-ng -w /usr/share/wordlists/rockyou.txt handshake*.cap
+
+# Especificar BSSID si hay varias redes en la captura
+aircrack-ng -b AA:BB:CC:DD:EE:FF -w diccionario.txt handshake*.cap
+
+# Especificar ESSID, necesario si está oculto
+aircrack-ng -e "MiRed" -w diccionario.txt handshake*.cap
+
+# Forzar ataque WPA/WPA2-PSK
+aircrack-ng -a 2 -w diccionario.txt handshake*.cap
+
+# Usar varias CPU
+aircrack-ng -p 8 -w diccionario.txt handshake*.cap
+
+# Leer diccionario desde stdin, por ejemplo desde John the Ripper
+john --stdout --wordlist=base.txt --rules | \
+  aircrack-ng -e "MiRed" -a 2 -w - handshake.cap
+```
+
+Ejemplo oficial de sintaxis:
+
+```bash
+aircrack-ng -w password.lst *.cap
+```
+
+`-w` indica el diccionario y `*.cap` los archivos de captura; si hay varias redes, Aircrack-ng permite elegir el objetivo o seleccionarlo con `-b`/`-e`. [aircrack-ng](https://www.aircrack-ng.org/doku.php?id=es:aircrack-ng)
+
+### Qué significa el resultado
+
+```text
+KEY FOUND! [ mipassword ]
+```
+
+Eso significa que una contraseña candidata del diccionario ha validado el handshake capturado. Si no aparece, no significa necesariamente que la red sea segura: puede que la contraseña no esté en ese diccionario, que falte el handshake o que la captura esté incompleta.
+
+## Crackear WEP
+
+WEP está obsoleto y no debe usarse en redes reales; sigue siendo útil para entender ataques históricos y montar laboratorios controlados. Aircrack-ng combina técnicas estadísticas FMS/Korek con fuerza bruta para recuperar claves WEP a partir de IVs capturados. [aircrack-ng](https://www.aircrack-ng.org/doku.php?id=es:aircrack-ng)
+
+```bash
+# Ataque básico
+aircrack-ng captura.cap
+
+# Forzar WEP de 64 bits
+aircrack-ng -n 64 captura.cap
+
+# Forzar WEP de 128 bits
+aircrack-ng -n 128 captura.cap
+
+# Filtrar por BSSID
+aircrack-ng -b AA:BB:CC:DD:EE:FF captura.cap
+
+# Forzar tipo de ataque WEP
+aircrack-ng -a 1 captura.cap
+
+# Aumentar fudge factor: más fuerza bruta, más lento
+aircrack-ng -f 4 captura.cap
+
+# Limitar a claves ASCII
+aircrack-ng -c captura.cap
+
+# Limitar a claves numéricas
+aircrack-ng -h captura.cap
+
+# Limitar a caracteres hexadecimales
+aircrack-ng -t captura.cap
+```
+
+La documentación oficial indica que, como referencia histórica, las claves WEP de 64 bits podían requerir 250.000 o más IVs y las de 128 bits alrededor de 1,5 millones o más, aunque la cantidad real depende del AP y de los IVs débiles disponibles. [aircrack-ng](https://www.aircrack-ng.org/doku.php?id=es:aircrack-ng)
+
+## Opciones de `aircrack-ng`
+
+| Opción | Función |
+|---|---|
+| `-a <modo>` | Fuerza tipo de ataque: `1` WEP estático, `2` WPA/WPA2-PSK. |
+| `-e <essid>` | Selecciona red por ESSID; necesario si el ESSID está oculto. |
+| `-b <bssid>` | Selecciona AP por MAC. |
+| `-p <n>` | Número de CPUs/hilos a usar. |
+| `-q` | Modo silencioso. |
+| `-w <archivo>` | Diccionario para WPA/WPA2-PSK. |
+| `-n <bits>` | Longitud de clave WEP: 64, 128, etc. |
+| `-f <n>` | Fudge factor de WEP; más alto implica más fuerza bruta. |
+| `-c` | WEP: limita búsqueda a caracteres ASCII imprimibles. |
+| `-t` | WEP: limita búsqueda a caracteres BCD/hexadecimales. |
+| `-h` | WEP: limita búsqueda a caracteres numéricos ASCII. |
+| `-d <hex>` | WEP: define el inicio conocido de la clave. |
+| `-m <mac>` | WEP: filtra paquetes por MAC. |
+| `-i <índice>` | WEP: filtra IVs por índice de clave. |
+| `-k <n>` | WEP: desactiva uno de los 17 ataques Korek. |
+| `-x`, `-x0`, `-x1`, `-x2` | WEP: controla fuerza bruta sobre los últimos bytes. |
+| `-X` | WEP: desactiva fuerza bruta multiprocesador. |
+| `-y` | WEP: fuerza bruta experimental. |
+
+La tabla anterior procede de la documentación oficial en español de `aircrack-ng`. [aircrack-ng](https://www.aircrack-ng.org/doku.php?id=es:aircrack-ng)
+
+## Herramientas de la suite
+
+| Herramienta | Función principal |
+|---|---|
+| `airmon-ng` | Gestiona modo monitor, drivers y procesos que interfieren. |
+| `airodump-ng` | Captura y muestra APs, clientes, canales, cifrados y handshakes. |
+| `aireplay-ng` | Inyección de paquetes, replay, deautenticación y ataques ARP. |
+| `aircrack-ng` | Recuperación de claves WEP y WPA/WPA2-PSK con diccionario. |
+| `airbase-ng` | Crea puntos de acceso falsos/laboratorio. |
+| `airolib-ng` | Precomputa PMKs para acelerar ataques WPA. |
+| `packetforge-ng` | Forja paquetes ARP y otros frames para inyección. |
+| `airdecap-ng` | Descifra capturas WEP/WPA si se dispone de la clave. |
+| `airdecloak-ng` | Elimina paquetes “cloaked” de capturas WEP. |
+| `airserv-ng` | Expone una interfaz de captura remota por TCP. |
+| `airtun-ng` | Crea interfaces de túnel virtuales. |
+| `besside-ng` | Automatiza captura de handshakes y ataques contra WPA. |
+| `wesside-ng` | Automatiza ataques WEP. |
+| `easside-ng` | Herramienta histórica orientada a WEP. |
+| `tkiptun-ng` | Herramienta relacionada con ataques TKIP. |
+| `airgraph-ng` | Genera gráficos de relaciones AP/cliente. |
+| `dcrack` | Herramienta distribuida para cracking de WPA. |
+
+La documentación oficial mantiene páginas específicas para todas estas herramientas. [aircrack-ng](https://www.aircrack-ng.org/doku)
+
+## Ataques de inyección
+
+```bash
+# Comprobar inyección
+sudo aireplay-ng -9 wlan0mon
+
+# Deautenticar un cliente concreto
+sudo aireplay-ng -0 1 -a MAC_AP -c MAC_CLIENTE wlan0mon
+
+# Deautenticar broadcast: afecta a clientes del AP
+sudo aireplay-ng -0 1 -a MAC_AP wlan0mon
+
+# Ataque ARP replay
+sudo aireplay-ng -3 -b MAC_AP -h MAC_CLIENTE wlan0mon
+
+# Ataque de fragmentación
+sudo aireplay-ng -5 -b MAC_AP -h MAC_CLIENTE wlan0mon
+
+# Ataque chopchop
+sudo aireplay-ng -4 -b MAC_AP -h MAC_CLIENTE wlan0mon
+
+# Falsificar paquete ARP
+sudo packetforge-ng -0 -a MAC_AP -h MAC_CLIENTE -k IP_GATEWAY -l IP_CLIENTE -y fragment.xor -w arp.cap
+```
+
+Las funciones de `aireplay-ng` incluyen ataques de replay, deautenticación, fake access points y otras técnicas de inyección. [aircrack-ng](https://www.aircrack-ng.org/doku)
+
+## Fake AP / evil twin
+
+```bash
+# Crear un AP de laboratorio
+sudo airbase-ng -e "LabWiFi" -c 6 wlan0mon
+
+# Crear un AP con cifrado WPA
+sudo airbase-ng -e "LabWiFi" -c 6 -W 1 wlan0mon
+```
+
+Un *evil twin* imita el nombre de una red para atraer clientes. Sólo debe hacerse en un entorno de prueba controlado y con consentimiento; puede usarse para capturar intentos de conexión, analizar handshakes o demostrar riesgos de redes abiertas.
+
+## Diccionarios y reglas
+
+```bash
+# Listas habituales en Kali
+ls /usr/share/wordlists/
+ls /usr/share/wordlists/rockyou.txt.gz
+
+# Descomprimir rockyou
+sudo gunzip /usr/share/wordlists/rockyou.txt.gz
+
+# Probar un diccionario
+aircrack-ng -w /usr/share/wordlists/rockyou.txt handshake*.cap
+
+# Generar candidatos con John the Ripper
+john --stdout --wordlist=base.txt --rules | \
+  aircrack-ng -e "MiRed" -a 2 -w - handshake.cap
+
+# Generar candidatos con hashcat y pipe
+hashcat --stdout -a 0 base.txt -r rules/best64.rule | \
+  aircrack-ng -e "MiRed" -a 2 -w - handshake.cap
+```
+
+Para WPA/WPA2-PSK, el éxito depende por completo de que la contraseña esté en el diccionario o sea generada por reglas. Las contraseñas largas, únicas y aleatorias son resistentes a este tipo de ataque. [aircrack-ng](https://www.aircrack-ng.org/doku.php?id=es:aircrack-ng)
+
+## PMKID
+
+El ataque PMKID puede permitir obtener material de autenticación sin esperar un handshake completo, pero depende del AP, del cliente y de las capacidades de la tarjeta. Aircrack-ng soporta capturas con PMKID y 802.11w. [aircrack-ng](https://www.aircrack-ng.org/doku)
+
+```bash
+# Capturar tráfico orientado a PMKID
+sudo airodump-ng wlan0mon --bssid AA:BB:CC:DD:EE:FF -c 6 -w pmkid
+
+# Posteriormente, extraer el PMKID con hcxpcapngtool si está instalado
+hcxpcapngtool pmkid*.cap -o hashcat_hash.hc22000
+```
+
+Para cracking acelerado de PMKID, `hashcat` suele ser más eficiente que `aircrack-ng`; Aircrack-ng sigue siendo válido para analizar capturas y validar claves.
+
+## Capturas y descifrado
+
+```bash
+# Descifrar una captura WPA con la contraseña conocida
+airdecap-ng -e "MiRed" -p "mipassword" captura.cap
+
+# Descifrar una captura WEP con la clave conocida
+airdecap-ng -w "AA:BB:CC:DD:EE:FF:11" captura.cap
+
+# Eliminar paquetes cloaked de una captura WEP
+airdecloak-ng --bssid AA:BB:CC:DD:EE:FF -i captura.cap
+```
+
+`airdecap-ng` permite descifrar capturas si conoces la clave; es útil para analizar tráfico legítimo en laboratorio o para validar una contraseña recuperada en una prueba autorizada. [aircrack-ng](https://www.aircrack-ng.org/doku)
+
+## Lectura de `airodump-ng`
+
+```text
+BSSID              PWR  Beacons  #Data  CH  MB   ENC  CIPHER AUTH ESSID
+AA:BB:CC:DD:EE:FF  -45      120     35   6  130  WPA2 CCMP   PSK  MiRed
+
+BSSID              STATION  PWR  Rate  Lost  Frames  Probes
+AA:BB:CC:DD:EE:FF  11:22:33:44:55:66  -55  54-54  0  12  MiRed
+```
+
+- `BSSID`: MAC del punto de acceso.
+- `PWR`: intensidad de señal.
+- `Beacons`: balizas recibidas.
+- `#Data`: paquetes de datos observados.
+- `CH`: canal.
+- `ENC` / `CIPHER` / `AUTH`: cifrado y autenticación.
+- `STATION`: MAC de un cliente asociado.
+- `Probes`: redes que el cliente ha buscado.
+
+## Flujo de auditoría segura
+
+```bash
+# 1. Preparar interfaz
+sudo airmon-ng check
+sudo airmon-ng start wlan0
+
+# 2. Inventario
+sudo airodump-ng wlan0mon -w inventario
+
+# 3. Análisis de cifrado y clientes
+sudo airodump-ng wlan0mon --bssid AA:BB:CC:DD:EE:FF -c 6
+
+# 4. Captura de handshake autorizada
+sudo airodump-ng wlan0mon --bssid AA:BB:CC:DD:EE:FF -c 6 -w handshake
+
+# 5. Validación de contraseña en laboratorio
+aircrack-ng -w diccionario.txt handshake*.cap
+
+# 6. Informe
+# Documenta BSSID, canal, cifrado, clientes, hallazgos, evidencia y recomendaciones
+```
+
+## Buenas prácticas
+
+- Usa un adaptador externo compatible; las tarjetas internas suelen tener limitaciones de monitor/injection.
+- No desautentiques clientes de terceros: provoca interrupciones y puede ser ilegal.
+- No uses contraseñas filtradas contra redes ajenas.
+- Guarda capturas, comandos, timestamps y resultados en un directorio de evidencias.
+- Separa **reconocimiento**, **captura**, **análisis** y **cracking**; no encadenes ataques destructivos sin necesidad.
+- Para WPA2/WPA3, prioriza contraseñas largas, únicas y aleatorias; WPA3-SAE reduce la utilidad de capturas de handshake tradicionales frente a WPA2-PSK.
+- Revisa siempre la compatibilidad de tu chipset antes de comprar hardware para laboratorio.
+
+## Comandos de referencia rápida
+
+```bash
+# Modo monitor
+sudo airmon-ng start wlan0
+sudo airodump-ng wlan0mon
+
+# Capturar AP objetivo
+sudo airodump-ng wlan0mon --bssid AA:BB:CC:DD:EE:FF -c 6 -w handshake
+
+# Desautenticar cliente autorizado
+sudo aireplay-ng -0 1 -a AA:BB:CC:DD:EE:FF -c MAC_CLIENTE wlan0mon
+
+# Crackear WPA2 con diccionario
+aircrack-ng -w /usr/share/wordlists/rockyou.txt handshake*.cap
+
+# Crackear WEP
+aircrack-ng captura.cap
+
+# Comprobar inyección
+sudo aireplay-ng -9 wlan0mon
+
+# Descifrar captura con clave conocida
+airdecap-ng -e "MiRed" -p "mipassword" captura.cap
+```
+
+## Dónde está “todo”
+
+Aircrack-ng sí tiene documentación muy completa y **manuales visibles desde la terminal**:
+
+```bash
+man aircrack-ng
+man airmon-ng
+man airodump-ng
+man aireplay-ng
+man airbase-ng
+man airolib-ng
+man packetforge-ng
+man airdecap-ng
+```
+
+Además, el wiki oficial mantiene una página de documentación por herramienta, tutoriales, FAQ, compatibilidad de tarjetas/drivers y recursos de aprendizaje. [aircrack-ng](https://www.aircrack-ng.org/doku)
+
+La página oficial de `aircrack-ng` explica el funcionamiento interno de WEP, las opciones de cracking, ejemplos, técnicas, problemas comunes y la diferencia fundamental con WPA/WPA2-PSK, que requiere ataque por diccionario. [aircrack-ng](https://www.aircrack-ng.org/doku.php?id=es:aircrack-ng)

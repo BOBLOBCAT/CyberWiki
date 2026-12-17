@@ -1,0 +1,455 @@
+# Manual completo de Gobuster
+
+**Gobuster** es una herramienta escrita en Go para descubrir recursos por fuerza bruta: directorios y archivos web, subdominios DNS, virtual hosts, buckets de S3/GCS, servidores TFTP y parámetros mediante fuzzing. Está diseñada para pruebas de seguridad y reconocimiento; úsala sólo sobre objetivos propios o con autorización explícita. [manpages.debian](https://manpages.debian.org/testing/gobuster/gobuster.1.en.html)
+
+```bash
+gobuster <modo> [opciones]
+```
+
+> **Aviso legal:** no uses Gobuster contra webs, APIs, buckets o dominios de terceros sin permiso. La enumeración masiva puede generar mucho tráfico, activar WAFs/IDS y afectar a servicios.
+
+## Instalación
+
+```bash
+# Debian / Ubuntu / Kali
+sudo apt update
+sudo apt install gobuster
+
+# Arch / BlackArch
+sudo pacman -S gobuster
+
+# Fedora
+sudo dnf install gobuster
+
+# Comprobar versión
+gobuster version
+gobuster -h
+```
+
+## Modos disponibles
+
+| Modo | Función |
+|---|---|
+| `dir` | Enumera directorios y archivos en un servidor web. |
+| `dns` | Descubre subdominios mediante DNS. |
+| `vhost` | Descubre virtual hosts en un servidor web. |
+| `s3` | Enumera buckets de Amazon S3. |
+| `gcs` | Enumera buckets de Google Cloud Storage. |
+| `fuzz` | Fuzzing personalizado usando la palabra clave `FUZZ`. |
+| `tftp` | Enumera archivos en servidores TFTP. |
+
+Estos son los modos oficiales de Gobuster 3.x. [manpages.debian](https://manpages.debian.org/testing/gobuster/gobuster.1.en.html)
+
+## Ayuda en terminal
+
+```bash
+# Ayuda general
+gobuster -h
+gobuster help
+
+# Ayuda de un modo concreto
+gobuster help dir
+gobuster help dns
+gobuster help vhost
+gobuster help fuzz
+gobuster help s3
+gobuster help gcs
+gobuster help tftp
+
+# Ayuda directa de un modo
+gobuster dir -h
+gobuster dns -h
+gobuster vhost -h
+gobuster fuzz -h
+```
+
+Gobuster **sí tiene manual completo en terminal**:
+
+```bash
+man gobuster
+```
+
+La man page oficial documenta modos, opciones globales y ejemplos. [manpages.debian](https://manpages.debian.org/testing/gobuster/gobuster.1.en.html)
+
+## Opciones globales
+
+| Opción | Función |
+|---|---|
+| `--delay` | Retardo entre peticiones por hilo. |
+| `--no-color` | Desactiva colores. |
+| `--no-error` | No muestra errores. |
+| `-z`, `--no-progress` | No muestra barra de progreso. |
+| `-o`, `--output` | Guarda resultados en archivo. |
+| `-p`, `--pattern` | Archivo con patrones de reemplazo. |
+| `-q`, `--quiet` | Modo silencioso. |
+| `-t`, `--threads` | Hilos concurrentes. |
+| `--timeout` | Timeout HTTP. |
+| `-v`, `--verbose` | Salida detallada. |
+| `-w`, `--wordlist` | Diccionario. |
+
+Estas opciones son globales y se pueden combinar con cualquier modo. [manpages.debian](https://manpages.debian.org/testing/gobuster/gobuster.1.en.html)
+
+## Modo `dir`: directorios y archivos
+
+Este es el modo más usado: descubre rutas ocultas en una web.
+
+```bash
+# Escaneo básico
+gobuster dir -u http://objetivo.local -w /usr/share/wordlists/dirb/common.txt
+
+# Escaneo con extensiones
+gobuster dir -u http://objetivo.local \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -x php,html,js,txt
+
+# Escaneo con más hilos
+gobuster dir -u http://objetivo.local \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -t 50
+
+# Guardar resultados
+gobuster dir -u http://objetivo.local \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -o resultados.txt
+
+# Escaneo silencioso
+gobuster dir -u http://objetivo.local \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -q
+
+# Escaneo con retardo
+gobuster dir -u http://objetivo.local \
+  -w /usr/share/wordlists/dirb/common.txt \
+  --delay 1500ms
+```
+
+### Opciones de `dir`
+
+```bash
+gobuster dir -h
+```
+
+| Opción | Función |
+|---|---|
+| `-u`, `--url` | URL objetivo. |
+| `-w`, `--wordlist` | Diccionario. |
+| `-x`, `--extensions` | Extensiones a probar. |
+| `-t`, `--threads` | Hilos. |
+| `-r`, `--follow-redirect` | Seguir redirecciones. |
+| `-H`, `--headers` | Cabeceras personalizadas. |
+| `-c`, `--cookies` | Cookies. |
+| `-U`, `--username` | Usuario para autenticación. |
+| `-P`, `--password` | Contraseña para autenticación. |
+| `-k`, `--no-tls-validation` | Ignora validación TLS. |
+| `-b`, `--status-codes-blacklist` | Códigos a excluir. |
+| `-s`, `--status-codes` | Códigos a incluir. |
+| `--exclude-length` | Excluye respuestas por longitud. |
+| `--add-slash` | Añade `/` a los resultados. |
+| `--discover-pattern` | Descubre rutas con patrones. |
+
+### Ejemplos reales
+
+```bash
+# Buscar directorios comunes
+gobuster dir -u http://objetivo.local \
+  -w /usr/share/wordlists/dirb/common.txt
+
+# Buscar archivos PHP
+gobuster dir -u http://objetivo.local \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -x php
+
+# Buscar backups
+gobuster dir -u http://objetivo.local \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -x bak,backup,old,txt
+
+# Buscar con cookies
+gobuster dir -u http://objetivo.local \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -c "PHPSESSID=abc123"
+
+# Buscar con cabeceras
+gobuster dir -u http://objetivo.local \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -H "Authorization: Bearer TOKEN"
+
+# Buscar con autenticación básica
+gobuster dir -u http://objetivo.local \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -U admin -P password
+```
+
+## Modo `dns`: subdominios
+
+```bash
+# Escaneo básico
+gobuster dns -d objetivo.com \
+  -w /usr/share/wordlists/dirb/common.txt
+
+# Con más hilos
+gobuster dns -d objetivo.com \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -t 50
+
+# Forzar dominio con wildcard
+gobuster dns -d objetivo.com \
+  -w /usr/share/wordlists/dirb/common.txt \
+  --wildcard
+
+# Guardar resultados
+gobuster dns -d objetivo.com \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -o subdominios.txt
+```
+
+### Opciones de `dns`
+
+```bash
+gobuster dns -h
+```
+
+| Opción | Función |
+|---|---|
+| `-d`, `--domain` | Dominio objetivo. |
+| `-w`, `--wordlist` | Diccionario. |
+| `-t`, `--threads` | Hilos. |
+| `-r`, `--resolver` | Servidor DNS. |
+| `--wildcard` | Fuerza dominio con wildcard. |
+| `-i`, `--show-ips` | Muestra IPs. |
+| `-c`, `--show-cname` | Muestra CNAME. |
+
+### Ejemplos reales
+
+```bash
+# Buscar subdominios
+gobuster dns -d objetivo.com \
+  -w /usr/share/wordlists/dirb/common.txt
+
+# Buscar subdominios con IPs
+gobuster dns -d objetivo.com \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -i
+
+# Buscar subdominios con CNAME
+gobuster dns -d objetivo.com \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -c
+
+# Usar DNS resolver
+gobuster dns -d objetivo.com \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -r 1.1.1.1
+```
+
+## Modo `vhost`: virtual hosts
+
+```bash
+# Escaneo básico
+gobuster vhost -u http://192.168.1.10 \
+  -w /usr/share/wordlists/dirb/common.txt
+
+# Añadir dominio
+gobuster vhost -u http://192.168.1.10 \
+  -w /usr/share/wordlists/dirb/common.txt \
+  --append-domain
+
+# Con dominio base
+gobuster vhost -u http://192.168.1.10 \
+  -w /usr/share/wordlists/dirb/common.txt \
+  --domain objetivo.com
+
+# Guardar resultados
+gobuster vhost -u http://192.168.1.10 \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -o vhosts.txt
+```
+
+### Diferencia con `dns`
+
+- `dns` consulta el servidor DNS.
+- `vhost` prueba cabeceras `Host:` contra un servidor web.
+
+## Modo `fuzz`
+
+```bash
+# Fuzzing de parámetros
+gobuster fuzz -u "http://objetivo.local?FUZZ=test" \
+  -w /usr/share/wordlists/dirb/common.txt
+
+# Fuzzing de rutas
+gobuster fuzz -u "http://objetivo.local/FUZZ" \
+  -w /usr/share/wordlists/dirb/common.txt
+
+# Fuzzing de cabeceras
+gobuster fuzz -u "http://objetivo.local" \
+  -H "X-Custom: FUZZ" \
+  -w /usr/share/wordlists/dirb/common.txt
+
+# Fuzzing de cuerpo POST
+gobuster fuzz -u "http://objetivo.local/login" \
+  --data "usuario=FUZZ&password=test" \
+  -w /usr/share/wordlists/dirb/common.txt
+```
+
+La palabra clave `FUZZ` se sustituye por cada entrada del diccionario. [manpages.debian](https://manpages.debian.org/testing/gobuster/gobuster.1.en.html)
+
+## Modo `s3` y `gcs`
+
+```bash
+# Enumerar buckets S3
+gobuster s3 -w /usr/share/wordlists/dirb/common.txt
+
+# Enumerar buckets GCS
+gobuster gcs -w /usr/share/wordlists/dirb/common.txt
+```
+
+## Modo `tftp`
+
+```bash
+# Enumerar archivos TFTP
+gobuster tftp -s 10.0.0.1 \
+  -w /usr/share/wordlists/dirb/common.txt
+```
+
+## Diccionarios
+
+```bash
+# Listas habituales en Kali
+ls /usr/share/wordlists/
+ls /usr/share/wordlists/dirb/
+ls /usr/share/wordlists/dirbuster/
+ls /usr/share/wordlists/SecLists/
+
+# Usar diccionario
+gobuster dir -u http://objetivo.local \
+  -w /usr/share/wordlists/dirb/common.txt
+```
+
+Diccionarios recomendados:
+
+```text
+/usr/share/wordlists/dirb/common.txt
+/usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt
+/usr/share/wordlists/dirbuster/directory-list-lowercase-2.3-medium.txt
+/usr/share/wordlists/SecLists/Discovery/Web-Content/common.txt
+/usr/share/wordlists/SecLists/Discovery/Web-Content/raft-large-files.txt
+/usr/share/wordlists/SecLists/Discovery/DNS/subdomains-top1million-5000.txt
+```
+
+## Lectura de resultados
+
+```text
+===============================================================
+Gobuster v3.8.2
+by OJ Reeves (@TheColonial) & Christian Mehlmauer (@firefart)
+===============================================================
+[+] Url:                     http://objetivo.local
+[+] Method:                  GET
+[+] Threads:                 10
+[+] Wordlist:                /usr/share/wordlists/dirb/common.txt
+===============================================================
+/admin                (Status: 200) [Size: 1234]
+/login                (Status: 200) [Size: 567]
+/uploads              (Status: 301) [Size: 0]
+===============================================================
+```
+
+| Campo | Significado |
+|---|---|
+| `Status: 200` | Recurso accesible. |
+| `Status: 301` | Redirección. |
+| `Status: 403` | Acceso prohibido, pero el recurso existe. |
+| `Size` | Tamaño de la respuesta. |
+
+## Errores frecuentes
+
+| Problema | Causa probable | Solución |
+|---|---|---|
+| No encuentra nada | Diccionario incorrecto o WAF | Prueba otro diccionario o cambia `-t`. |
+| Demasiados 403 | WAF o rate limiting | Baja `-t`, añade `--delay`. |
+| Demasiados 301 | Redirecciones | Usa `-r` o filtra códigos. |
+| Demasiados 404 | Filtro mal configurado | Usa `-b 404` o `--exclude-length`. |
+| DNS no encuentra subdominios | Wildcard DNS | Usa `--wildcard`. |
+| Tarda demasiado | Demasiados hilos o diccionario grande | Baja `-t` o usa diccionario más pequeño. |
+
+## Buenas prácticas
+
+- Empieza con diccionarios pequeños.
+- Usa `-t 10` por defecto; sube gradualmente.
+- Añade `--delay` si hay WAF o rate limiting.
+- Filtra códigos irrelevantes con `-b`.
+- Guarda resultados con `-o`.
+- Usa `--no-progress` para scripts automatizados.
+- No uses Gobuster contra producción sin autorización.
+
+## Comandos de referencia rápida
+
+```bash
+# Directorios
+gobuster dir -u http://objetivo.local -w /usr/share/wordlists/dirb/common.txt
+
+# Con extensiones
+gobuster dir -u http://objetivo.local \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -x php,html,js
+
+# Subdominios
+gobuster dns -d objetivo.com \
+  -w /usr/share/wordlists/dirb/common.txt
+
+# Virtual hosts
+gobuster vhost -u http://192.168.1.10 \
+  -w /usr/share/wordlists/dirb/common.txt \
+  --append-domain
+
+# Fuzzing
+gobuster fuzz -u "http://objetivo.local?FUZZ=test" \
+  -w /usr/share/wordlists/dirb/common.txt
+
+# Guardar resultados
+gobuster dir -u http://objetivo.local \
+  -w /usr/share/wordlists/dirb/common.txt \
+  -o resultados.txt
+```
+
+## Dónde está “todo”
+
+Gobuster **sí tiene manual completo en terminal**:
+
+```bash
+man gobuster
+gobuster -h
+gobuster help
+gobuster help dir
+gobuster help dns
+gobuster help vhost
+gobuster help fuzz
+```
+
+La man page oficial documenta modos, opciones globales y ejemplos. [manpages.debian](https://manpages.debian.org/testing/gobuster/gobuster.1.en.html)
+
+## Respuesta directa
+
+Gobuster **sí tiene manual en terminal**:
+
+```bash
+man gobuster
+gobuster -h
+gobuster help
+gobuster help dir
+```
+
+Y para ver todos los modos:
+
+```bash
+gobuster -h | less
+```
+
+El comando más útil para empezar es:
+
+```bash
+gobuster dir -u http://objetivo.local -w /usr/share/wordlists/dirb/common.txt
+```
+
+La man page oficial es la referencia completa; `gobuster -h` es la ayuda práctica. [manpages.debian](https://manpages.debian.org/testing/gobuster/gobuster.1.en.html)

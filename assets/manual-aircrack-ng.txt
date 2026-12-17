@@ -1,0 +1,1606 @@
+AIRCRACK-NG(1)                                                                                             General Commands Manual                                                                                             AIRCRACK-NG(1)
+
+NAME
+     aircrack-ng - a 802.11 WEP / WPA-PSK key cracker
+
+SYNOPSIS
+     aircrack-ng [options] <input file(s)>
+
+DESCRIPTION
+     aircrack-ng is an 802.11 WEP, 802.11i WPA/WPA2, and 802.11w WPA2 key cracking program.
+
+     It  can  recover  the  WEP  key  once  enough  encrypted  packets have been captured with airodump-ng. This part of the aircrack-ng suite determines the WEP key using two fundamental methods. The first method is via the PTW approach
+     (Pyshkin, Tews, Weinmann). The main advantage of the PTW approach is that very few data packets are required to crack the WEP key. The second method is the FMS/KoreK method. The FMS/KoreK method incorporates various statistical  at‐
+     tacks to discover the WEP key and uses these in combination with brute forcing.
+
+     Additionally, the program offers a dictionary method for determining the WEP key. For cracking WPA/WPA2 pre-shared keys, a wordlist (file or stdin) or an airolib-ng has to be used.
+
+INPUT FILES
+     Capture files (.cap, .pcap), IVS (.ivs) or Hashcat HCCAPX files (.hccapx)
+
+OPTIONS
+     Common options:
+
+     -a <amode>
+            Force the attack mode: 1 or wep for WEP (802.11) and 2 or wpa for WPA/WPA2 PSK (802.11i and 802.11w).
+
+     -e <essid>
+            Select   the   target   network   based   on   the   ESSID.   This   option   is   also   required   for   WPA   cracking   if   the  SSID  is  cloaked.  For  SSID  containing  special  characters,  see  https://www.aircrack-
+            ng.org/doku.php?id=faq#how_to_use_spaces_double_quote_and_single_quote_etc_in_ap_names
+
+     -b <bssid> or --bssid <bssid>
+            Select the target network based on the access point MAC address.
+
+     -p <nbcpu>
+            Set this option to the number of CPUs to use (only available on SMP systems) for cracking the key/passphrase. By default, it uses all available CPUs
+
+     -q     If set, no status information is displayed.
+
+     -C <macs> or --combine <macs>
+            Merges all those APs MAC (separated by a comma) into a virtual one.
+
+     -l <file>
+            Write the key into a file. Overwrites the file if it already exists.
+
+     Static WEP cracking options:
+
+     -c     Search alphanumeric characters only.
+
+     -t     Search binary coded decimal characters only.
+
+     -h     Search the numeric key for Fritz!BOX
+
+     -d <mask> or --debug <mask>
+            Specify mask of the key. For example: A1:XX:CF
+
+     -m <maddr>
+            Only keep the IVs coming from packets that match this MAC address. Alternatively, use -m ff:ff:ff:ff:ff:ff to use all and every IVs, regardless of the network (this disables ESSID and BSSID filtering).
+
+     -n <nbits>
+            Specify the length of the key: 64 for 40-bit WEP, 128 for 104-bit WEP, etc., until 512 bits of length. The default value is 128.
+
+     -i <index>
+            Only keep the IVs that have this key index (1 to 4). The default behavior is to ignore the key index in the packet, and use the IV regardless.
+
+     -f <fudge>
+            By default, this parameter is set to 2. Use a higher value to increase the bruteforce level: cracking will take more time, but with a higher likelihood of success.
+
+     -k <korek>
+            There are 17 KoreK attacks. Sometimes one attack creates a huge false positive that prevents the key from being found, even with lots of IVs. Try -k 1, -k 2, ... -k 17 to disable each attack selectively.
+
+     -x or -x0
+            Disable last keybytes bruteforce (not advised).
+
+     -x1    Enable last keybyte bruteforcing (default)
+
+     -x2    Enable last two keybytes bruteforcing.
+
+     -X     Disable bruteforce multithreading (SMP only).
+
+     -s     Shows ASCII version of the key at the right of the screen.
+
+     -y     This is an experimental single brute-force attack which should only be used when the standard attack mode fails with more than one million IVs.
+
+     -z     Uses PTW (Andrei Pyshkin, Erik Tews and Ralf-Philipp Weinmann) attack (default attack).
+
+     -P <num> or --ptw-debug <num>
+            PTW debug: 1 Disable klein, 2 PTW.
+
+     -K     Use KoreK attacks instead of PTW.
+
+     -D or --wep-decloak
+            WEP decloak mode.
+
+     -1 or --oneshot
+            Run only 1 try to crack key with PTW.
+
+     -M <num>
+            Specify maximum number of IVs to use.
+
+     -V or --visual-inspection
+            Run in visual inspection mode. Can only be used when using KoreK.
+
+     WEP and WPA-PSK cracking options
+
+     -w <words>
+            Path  to  a  dictionary  file  for  wpa  cracking.  Separate  filenames  with  comma  when  using   multiple   dictionaries.   Specify   "-"   to   use   stdin.   Here   is   a   list   of   wordlists:   https://www.aircrack-
+            ng.org/doku.php?id=faq#where_can_i_find_good_wordlists  In  order  to  use a dictionary with hexadecimal values, prefix the dictionary with "h:". Each byte in each key must be separated by ':'. When using with WEP, key length
+            should be specified using -n.
+
+     -N <file> or --new-session <file>
+            Create a new cracking session. It allows one to interrupt cracking session and restart at a later time (using -R or --restore-session). Status files are saved every 10 minutes. It does not overwrite existing session file.
+
+     -R <file> or --restore-session <file>
+            Restore and continue a previously saved cracking session. This parameter is to be used alone, no other parameter should be specified when starting aircrack-ng (all the required information is in the session file).
+
+     WPA-PSK options:
+
+     -E <file>
+            Create Elcomsoft Wireless Security Auditor (EWSA) Project file v3.02.
+
+     -j <file>
+            Create Hashcat v3.6+ Capture file (HCCAPX).
+
+     -J <file>
+            Create Hashcat Capture file (HCCAP).
+
+     -S     WPA cracking speed test.
+
+     -Z <sec>
+            WPA cracking speed test execution length in seconds.
+
+     -r <database>
+            Path to the airolib-ng database. Cannot be used with '-w'.
+
+     SIMD selection:
+
+     --simd=<option>
+            Aircrack-ng automatically loads and uses the fastest optimization based on instructions available for your CPU. This options allows one to force another optimization. Choices depend on the CPU and the following  are  all  the
+            possibilities that may be compiled regardless of the CPU type: generic, sse2, avx, avx2, avx512, neon, asimd, altivec, power8.
+
+     --simd-list
+            Shows  a list of the available SIMD architectures, separated by a space character. Aircrack-ng automatically selects the fastest optimization and thus it is rarely needed to use this option. Use case would be for testing pur‐
+            poses or when a "lower" optimization, such as "generic", is faster than the automatically selected one. Before forcing a SIMD architecture, verify that the instruction is supported by your CPU, using -u.
+
+     Other options:
+
+     -H or --help
+            Show help screen
+
+     -u or --cpu-detect
+            Provide information on the number of CPUs and SIMD support
+
+AUTHOR
+     This manual page was written by Adam Cecile <gandalf@le-vert.net> for the Debian system (but may be used by others).  Permission is granted to copy, distribute and/or modify this document under the terms of the  GNU  General  Public
+     License, Version 2 or any later version published by the Free Software Foundation On Debian systems, the complete text of the GNU General Public License can be found in /usr/share/common-licenses/GPL.
+
+SEE ALSO
+     airbase-ng(8)
+     aireplay-ng(8)
+     airmon-ng(8)
+     airodump-ng(8)
+     airodump-ng-oui-update(8)
+     airserv-ng(8)
+     airtun-ng(8)
+     besside-ng(8)
+     easside-ng(8)
+     tkiptun-ng(8)
+     wesside-ng(8)
+     airdecap-ng(1)
+     airdecloak-ng(1)
+     airolib-ng(1)
+     besside-ng-crawler(1)
+     buddy-ng(1)
+     ivstools(1)
+     kstats(1)
+     makeivs-ng(1)
+     packetforge-ng(1)
+     wpaclean(1)
+     airventriloquist(8)
+
+Version 1.7.0                                                                                                      May 2022                                                                                                    AIRCRACK-NG(1)
+AIRMON-NG(8)                                                                                               System Manager's Manual                                                                                               AIRMON-NG(8)
+
+NAME
+     airmon-ng - POSIX sh script designed to turn wireless cards into monitor mode.
+
+SYNOPSIS
+     airmon-ng <start|stop> <interface> [channel] airmon-ng <check> [kill]
+
+DESCRIPTION
+     airmon-ng  This  script  can be used to enable monitor mode on wireless interfaces. It may also be used to go back from monitor mode to managed mode. Entering the airmon-ng command without parameters will show the interfaces status.
+     It can also list/kill programs that can interfere with the wireless card operation.
+
+OPTIONAL PARAMETERS
+     start <interface> [channel]
+            Enable monitor mode on an interface (and specify a channel). Note: Madwifi-ng is a special case, 'start' has to be used on wifi interfaces and 'stop' on ath interfaces.
+
+     start <interface> [frequency]
+            Enable monitor mode on an interface (and specify a frequency in MHz). Note: Madwifi-ng is a special case, 'start' has to be used on wifi interfaces and 'stop' on ath interfaces.
+
+     stop <interface>
+            Disable monitor mode and go back to managed mode (except for madwifi-ng where it kills the ath VAP).
+
+     check [kill]
+            List all possible programs that could interfere with the wireless card. If 'kill' is specified, it will try to kill all of them.
+
+     --verbose
+            This flag must precede start/stop/check and can be combined with other parameters or used alone.  This flag will increase the verbosity to provide additional useful information which may not be needed for normal operation.
+
+     --debug
+            This flag must precede start/stop/check and can be combined with other parameters or used alone.  This flag will increase the verbosity to debug level to assist in troubleshooting errors in airmon-ng. Use this flag when open‐
+            ing a bug, but only use --verbose when requesting support in irc.
+
+     --elite
+            WARNING: DO NOT USE: This flag must precede start or stop and will prevent airmon-ng from removing interfaces.  WARNING: Use of this flag will immediately disqualify receiving any support from the aircrack-ng team, due to the
+            fact that this behavior is known to be broken. WARNING!
+
+AUTHOR
+     This manual page was written by Adam Cecile <gandalf@le-vert.net> for the Debian system (but may be used by others).  And modified to fit airmon-ng by David Francos Cuartero <xayon@xayon.net>.  Most recently modified  by  Zero_Chaos
+     to  update for the airmon-zc rewrite.  Permission is granted to copy, distribute and/or modify this document under the terms of the GNU General Public License, Version 2 or any later version published by the Free Software Foundation
+     On Debian systems, the complete text of the GNU General Public License can be found in /usr/share/common-licenses/GPL.
+
+SEE ALSO
+     airbase-ng(8)
+     aireplay-ng(8)
+     airodump-ng(8)
+     airodump-ng-oui-update(8)
+     airserv-ng(8)
+     airtun-ng(8)
+     besside-ng(8)
+     easside-ng(8)
+     tkiptun-ng(8)
+     wesside-ng(8)
+     aircrack-ng(1)
+     airdecap-ng(1)
+     airdecloak-ng(1)
+     airolib-ng(1)
+     besside-ng-crawler(1)
+     buddy-ng(1)
+     ivstools(1)
+     kstats(1)
+     makeivs-ng(1)
+     packetforge-ng(1)
+     wpaclean(1)
+
+Version 1.7.0                                                                                                      May 2022                                                                                                      AIRMON-NG(8)
+AIRODUMP-NG(8)                                                                                             System Manager's Manual                                                                                             AIRODUMP-NG(8)
+
+NAME
+     airodump-ng - a wireless packet capture tool for aircrack-ng
+
+SYNOPSIS
+     airodump-ng [options] <interface name>[,<interface name>,...]
+
+DESCRIPTION
+     airodump-ng is used for packet capturing of raw 802.11 frames for the intent of using them with aircrack-ng. If you have a GPS receiver connected to the computer, airodump-ng is capable of logging the coordinates of the found access
+     points. Additionally, airodump-ng writes out a text file containing the details of all access points and clients seen.
+
+OPTIONS
+     -H, --help
+            Shows the help screen.
+
+     -i, --ivs
+            It only saves IVs (only useful for cracking). If this option is specified, you have to give a dump prefix (--write option)
+
+     -g, --gpsd
+            Indicate that airodump-ng should try to use GPSd to get coordinates.
+
+     -w <prefix>, --write <prefix>
+            Is the dump file prefix to use. If this option is not given, it will only show data on the screen. Beside this file a CSV file with the same filename as the capture will be created.
+
+     -e, --beacons
+            It will record all beacons into the cap file. By default it only records one beacon for each network.
+
+     -u <secs>, --update <secs>
+            Delay <secs> seconds delay between display updates (default: 1 second). Useful for slow CPU.
+
+     -A, --showack
+            Prints  ACK/CTS/RTS  statistics.  Helps in debugging and general injection optimization. It is indication if you inject, inject too fast, reach the AP, the frames are valid encrypted frames. Allows one to detect "hidden" sta‐
+            tions, which are too far away to capture high bitrate frames, as ACK frames are sent at 1Mbps.
+
+     -h     Hides known stations for --showack.
+
+     -f <msecs>
+            Time in milliseconds between hopping channels.
+
+     -B <secs>, --berlin <secs>
+            Time before removing the AP/client from the screen when no more frames are received (Default: 120 seconds). See airodump-ng source for the history behind this option ;).
+
+     -c <channel>[,<channel>[,...]], --channel <channel>[,<channel>[,...]]
+            Indicate the channel(s) to listen to. By default airodump-ng hops on all 2.4GHz channels.
+
+     -O, --ignore-other-chans
+            Ignore access points on channels other than the selected one(s). Requires --channel (or -c).
+
+     -C <freq>[,<freq>[,...]]
+            Indicates the frequencies to listen to. By default airodump-ng hops on all 2.4GHz channels.
+
+     -b <abg>, --band <abg>
+            Indicate the band on which airodump-ng should hop. It can be a combination of 'a', 'b' and 'g' letters ('b' and 'g' uses 2.4GHz and 'a' uses 5GHz). Incompatible with --channel option.
+
+     -s <method>, --cswitch <method>
+            Defines the way airodump-ng sets the channels when using more than one card. Valid values: 0 (FIFO, default value), 1 (Round Robin) or 2 (Hop on last).
+
+     -2, --ht20
+            Set the channel to be in HT20 (802.11n).
+
+     -3, --ht40+
+            Set the channel to be in HT40+ (802.11n). It requires the frequency 20MHz above to be available (4 channels above) and thus some channels are not usable in HT40+. Only channels up to 7 are available in HT40+ in the US (and  9
+            in most of Europe).
+
+     -5, --ht40-
+            Set the channel to be in HT40- (802.11n). It requires the frequency 20MHz below to be available (4 channels be)low and thus some channels are not usable in HT40-. In 2.4GHz, HT40- channels start at channel 5.
+
+     -r <file>
+            Reads packet from a file.
+
+     -T, --real-time
+            While reading frames from a file specified with '-r <file>', simulate the arrival rate of them, as if they were "live".
+
+     -x <msecs>
+            Active Scanning Simulation (send probe requests and parse the probe responses).
+
+     -M, --manufacturer
+            Display a manufacturer column with the information obtained from the IEEE OUI list. See airodump-ng-oui-update(8)
+
+     -U, --uptime
+            Display APs uptime obtained from its beacon timestamp.
+
+     -W, --wps
+            Display a WPS column with WPS version, config method(s), AP Setup Locked obtained from APs beacon or probe response (if any).
+
+     -o <formats>, --output-format <formats>
+            Define  the  formats to use (separated by a comma). Possible values are: pcap, ivs, csv, gps, kismet, netxml. The default values are: pcap, csv, kismet, kismet-newcore.  'pcap' is for recording a capture in pcap format, 'ivs'
+            is for ivs format (it is a shortcut for --ivs). 'csv' will create an airodump-ng CSV file, 'kismet' will create a kismet csv file and 'kismet-newcore' will create the kismet netxml file. 'gps' is a shortcut for --gps.
+            These values can be combined with the exception of ivs and pcap.
+
+     -I <seconds>, --write-interval <seconds>
+            Output file(s) write interval for CSV, Kismet CSV and Kismet NetXML in seconds (minimum: 1 second). By default: 5 seconds. Note that an interval too small might slow down airodump-ng.
+
+     -K <enable>, --background <enable>
+            Override automatic background detection. Use "0" to force foreground settings and "1" to force background settings. It will not make airodump-ng run as a daemon, it will skip background autodetection and force  enable/disable
+            of interactive mode and display updates.
+
+     --ignore-negative-one
+            Removes the message that says 'fixed channel <interface>: -1'.
+
+     Filter options:
+
+     -t <OPN|WEP|WPA|WPA1|WPA2|WPA3|OWE>, --encrypt <OPN|WEP|WPA|WPA1|WPA2|WPA3|OWE>
+            It will only show networks matching the given encryption. Note that WPA is a shortcut for WPA1, WPA2 and WPA3. May be specified more than once: '-t OPN -t WPA2'
+
+     -d <bssid>, --bssid <bssid>
+            It will only show networks, matching the given bssid. May be specified more than once: '-d 0D:F7:E2:61:C6:6D -d 5B:62:A1:83:00:A8'
+
+     -m <mask>, --netmask <mask>
+            It will only show networks, matching the given bssid ^ netmask combination. Need --bssid (or -d) to be specified.
+
+     -a     It will only show associated stations. Using in combination with -z won't display any of the stations.
+
+     -z     It will only show unassociated stations. Using in combination with -a won't display any of the stations.
+
+     -n <int>, --min-packets <int>
+            The minimum number of packets received by an AP before displaying it. Default value: 2.
+
+     -p <int>, --min-power <int>
+            Filter out APs with PWR less than the specified value (default value: -120).
+
+     -q <int>, --min-rxq <int>
+            Filter out APs with RXQ less than the specified value (default value: 0). Valid range: 0..100. Requires --channel (or -c) or -C.
+
+     -N <essid>, --essid <essid>
+            Filter APs by ESSID. May be specified more than once: '-N AP1 -N AP2'
+
+     -R <regex>, --essid-regex <regex>
+            Filter APs by ESSID using a regular expression.
+
+INTERACTION
+     airodump-ng can receive and interpret key strokes while running. The following list describes the currently assigned keys and supposed actions:
+
+     a      Select active areas by cycling through these display options: AP+STA; AP+STA+ACK; AP only; STA only
+
+     d      Reset sorting to defaults (Power)
+
+     i      Invert sorting algorithm
+
+     m      Mark the selected AP or cycle through different colors if the selected AP is already marked
+
+     o      Enable colored display of APs and their stations.
+
+     p      Disable colored display.
+
+     q      Quit program.
+
+     r      (De-)Activate realtime sorting - applies sorting algorithm every time the display will be redrawn
+
+     s      Change column to sort by, which currently includes: First seen; BSSID; PWR level; Beacons; Data packets; Packet rate; Channel; Max. data rate; Encryption; Strongest Ciphersuite; Strongest Authentication; ESSID
+
+     SPACE  Pause display redrawing/ Resume redrawing
+
+     TAB    Enable/Disable scrolling through AP list
+
+     UP     Select the AP prior to the currently marked AP in the displayed list if available
+
+     DOWN   Select the AP after the currently marked AP if available
+
+     If an AP is selected or marked, all the connected stations will also be selected or marked with the same color as the corresponding Access Point.
+
+EXAMPLES
+     airodump-ng -c 9 wlan0mon
+
+     Here is an example screenshot:
+
+     -----------------------------------------------------------------------
+     CH  9 ][ Elapsed: 1 min ][ 2007-04-26 17:41 ][ BAT: 2 hours 10 mins ][ WPA handshake: 00:14:6C:7E:40:80
+
+     BSSID              PWR RXQ  Beacons    #Data, #/s  CH  MB  ENC  CIPHER AUTH ESSID
+
+     00:09:5B:1C:AA:1D   11  16       10        0    0  11  54. OPN              <length: 7>
+     00:14:6C:7A:41:81   34 100       57       14    1   9  11  WEP  WEP         bigbear
+     00:14:6C:7E:40:80   32 100      752       73    2   9  54  WPA  TKIP   PSK  teddy
+
+     BSSID              STATION            PWR   Rate   Lost   Frames  Notes  Probes
+
+     00:14:6C:7A:41:81  00:0F:B5:32:31:31   51   11-11     2       14         bigbear
+     (not associated)   00:14:A4:3F:8D:13   19   11-11     0        4         mossy
+     00:14:6C:7A:41:81  00:0C:41:52:D1:D1   -1    11-2     0        5         bigbear
+     00:14:6C:7E:40:80  00:0F:B5:FD:FB:C2   35   36-24     0       99         teddy
+     -----------------------------------------------------------------------
+
+     BSSID  MAC address of the access point. In the Client section, a BSSID of "(not associated)" means that the client is not associated with any AP. In this unassociated state, it is searching for an AP to connect with.
+
+     PWR    Signal  level reported by the Wi-Fi adapter. Its signification depends on the driver, but as you get closer to the AP or the station, the signal gets higher. It usually is the RSSI (https://en.wikipedia.org/wiki/Received_sig‐
+            nal_strength_indication). If the BSSID PWR is -1, then the driver doesn't support signal level reporting. If PWR is -1 for some access points, it means the access point is out of range, however  airodump-ng  got  at  least  a
+            frame  sent to it. If the PWR is -1 for a limited number of stations then this is for a packet which came from the AP to the client but the client transmissions are out of range for your Wi-Fi adapter. Meaning you are hearing
+            only 1/2 of the communication. If all clients have PWR as -1 then it is likely that the driver doesn't support signal level reporting. A strong signal is around -40. An average one is around -55, and a weak one starts  around
+            -70. Wi-Fi adapters lower limit (aka receive sensitivity) is often around -80/-90.
+
+     RXQ    Only  shown  when  on  a  fixed  channel. Receive Quality as measured by the percentage of frames (management and data frames) successfully received over the last 10 seconds. It's measured over all management and data frames.
+            That's the clue, this allows you to read more things out of this value. Lets say you got 100 percent RXQ and all 10 (or whatever the rate) beacons per second coming in. Now all of a sudden the RXQ  drops  below  90,  but  you
+            still  capture all sent beacons. Thus you know that the AP is sending frames to a client but you can't hear the client nor the AP sending to the client (need to get closer). Another thing would be, that you got a 11MB card to
+            monitor and capture frames (say a prism2.5) and you have a very good position to the AP. The AP is set to 54MBit and then again the RXQ drops, so you know that there is at least one 54MBit client connected to the AP.
+
+     Beacons
+            Number of beacons sent by the AP. Each access point sends about ten beacons per second at the lowest rate (1M), so they can usually be picked up from very far.
+
+     #Data  Number of captured data packets (if WEP, unique IV count), including data broadcast packets.
+
+     #/s    Number of data packets per second measure over the last 10 seconds.
+
+     CH     Channel number (taken from beacon frames). Note: sometimes frames from other channels are captured even if airodump-ng is not hopping, because of radio interference.
+
+     MB     Maximum speed supported by the AP. If MB = 11, it's 802.11b, if MB = 22 it's 802.11b+ and higher rates are 802.11g. The dot (after 54 above) indicates short preamble is supported.  'e'  indicates  that  the  network  has  QoS
+            (802.11e) enabled.
+
+     ENC    Encryption algorithm in use. OPN = no encryption,"WEP?" = WEP or higher (not enough data to choose between WEP and WPA/WPA2), WEP (without the question mark) indicates static or dynamic WEP, and WPA or WPA2 if TKIP or CCMP or
+            MGT is present.
+
+     CIPHER
+            The  cipher detected. One of CCMP, WRAP, TKIP, WEP, WEP40, or WEP104. Not mandatory, but TKIP is typically used with WPA and CCMP is typically used with WPA2. WEP40 is displayed when the key index is greater than 0. The stan‐
+            dard states that the index can be 0-3 for 40bit and should be 0 for 104 bit.
+
+     AUTH   The authentication protocol used. One of MGT (WPA/WPA2 using a separate authentication server), SKA (shared key for WEP), PSK (pre-shared key for WPA/WPA2), or OPN (open for WEP).
+
+     WPS    This is only displayed when --wps (or -W) is specified. If the AP supports WPS, the first field of the column indicates version supported. The second field indicates WPS config methods (can be more than one method,  separated
+            by  comma):  USB  =  USB  method,  ETHER  = Ethernet, LAB = Label, DISP = Display, EXTNFC = External NFC, INTNFC = Internal NFC, NFCINTF = NFC Interface, PBC = Push Button, KPAD =  Keypad. Locked is displayed when AP setup is
+            locked.
+
+     ESSID  The so-called "SSID", which can be empty if SSID hiding is activated. In this case, airodump-ng will try to recover the SSID from probe responses and association requests.
+
+     STATION
+            MAC address of each associated station or stations searching for an AP to connect with. Clients not currently associated with an AP have a BSSID of "(not associated)".
+
+     Rate   This is only displayed when using a single channel. The first number is the last data rate from the AP (BSSID) to the Client (STATION). The second number is the last data rate from Client (STATION) to the AP (BSSID).
+
+     Lost   It means lost frames coming from the client. To determine the number of frames lost, there is a sequence field on every non-control frame, so you can subtract the second last sequence number from the last sequence number  and
+            you know how many frames you have lost.
+
+     Notes  Additional information about the client, such as captured EAPOL or PMKID.
+
+     Frames
+            The number of data packets sent by the client.
+
+     Probes
+            The ESSIDs probed by the client. These are the networks the client is trying to connect to if it is not currently connected.
+
+     The first part is the detected access points. The second part is a list of detected wireless clients, stations. By relying on the signal power, one can even physically pinpoint the location of a given station.
+
+AUTHOR
+     This  manual  page  was written by Adam Cecile <gandalf@le-vert.net> for the Debian system (but may be used by others).  Permission is granted to copy, distribute and/or modify this document under the terms of the GNU General Public
+     License, Version 2 or any later version published by the Free Software Foundation On Debian systems, the complete text of the GNU General Public License can be found in /usr/share/common-licenses/GPL.
+
+SEE ALSO
+     airbase-ng(8)
+     aireplay-ng(8)
+     airmon-ng(8)
+     airodump-ng-oui-update(8)
+     airserv-ng(8)
+     airtun-ng(8)
+     besside-ng(8)
+     easside-ng(8)
+     tkiptun-ng(8)
+     wesside-ng(8)
+     aircrack-ng(1)
+     airdecap-ng(1)
+     airdecloak-ng(1)
+     airolib-ng(1)
+     besside-ng-crawler(1)
+     buddy-ng(1)
+     ivstools(1)
+     kstats(1)
+     makeivs-ng(1)
+     packetforge-ng(1)
+     wpaclean(1)
+     airventriloquist(8)
+
+Version 1.7.0                                                                                                      May 2022                                                                                                    AIRODUMP-NG(8)
+AIREPLAY-NG(8)                                                                                             System Manager's Manual                                                                                             AIREPLAY-NG(8)
+
+NAME
+     aireplay-ng - inject packets into a wireless network to generate traffic
+
+SYNOPSIS
+     aireplay-ng [options] <replay interface>
+
+DESCRIPTION
+     aireplay-ng  is used to inject/replay frames.  The primary function is to generate traffic for the later use in aircrack-ng for cracking the WEP and WPA-PSK keys. There are different attacks which can cause deauthentications for the
+     purpose of capturing WPA handshake data, fake authentications, Interactive packet replay, hand-crafted ARP request injection and ARP-request reinjection. With the packetforge-ng tool it's possible to create arbitrary frames.
+
+     aireplay-ng supports single-NIC injection/monitor.
+
+     This feature needs driver patching.
+
+OPTIONS
+     -H, --help
+            Shows the help screen.
+
+     Filter options:
+
+     -b <bssid>
+            MAC address of access point.
+
+     -d <dmac>
+            MAC address of destination.
+
+     -s <smac>
+            MAC address of source.
+
+     -m <len>
+            Minimum packet length.
+
+     -n <len>
+            Maximum packet length.
+
+     -u <type>
+            Frame control, type field.
+
+     -v <subt>
+            Frame control, subtype field.
+
+     -t <tods>
+            Frame control, "To" DS bit (0 or 1).
+
+     -f <fromds>
+            Frame control, "From" DS bit (0 or 1).
+
+     -w <iswep>
+            Frame control, WEP bit (0 or 1).
+
+     -D     Disable AP Detection.
+
+     Replay options:
+
+     -x <nbpps>
+            Number of packets per second.
+
+     -p <fctrl>
+            Set frame control word (hex).
+
+     -a <bssid>
+            Set Access Point MAC address.
+
+     -c <dmac>
+            Set destination MAC address.
+
+     -h <smac>
+            Set source MAC address.
+
+     -g <nb_packets>
+            Change ring buffer size (default: 8 packets). The minimum is 1.
+
+     -F     Choose first matching packet.
+
+     -e <essid>
+            Fake Authentication attack: Set target SSID (see below). For SSID containing special characters, see https://www.aircrack-ng.org/doku.php?id=faq#how_to_use_spaces_double_quote_and_single_quote_etc_in_ap_names
+
+     -o <npackets>
+            Fake Authentication attack: Set the number of packets for every authentication and association attempt (Default: 1). 0 means auto
+
+     -q <seconds>
+            Fake Authentication attack: Set the time between keep-alive packets in fake authentication mode.
+
+     -Q     Fake Authentication attack: Sends reassociation requests instead of performing a complete authentication and association after each delay period.
+
+     -y <prga>
+            Fake Authentication attack: Specifies the keystream file for fake shared key authentication.
+
+     -T n   Fake Authentication attack: Exit if fake authentication fails 'n' time(s).
+
+     -j     ARP Replay attack : inject FromDS packets (see below).
+
+     -k <IP>
+            Fragmentation attack: Set destination IP in fragments.
+
+     -l <IP>
+            Fragmentation attack: Set source IP in fragments.
+
+     -B     Test option: bitrate test.
+
+     Source options:
+
+     -i <iface>
+            Capture packets from this interface.
+
+     -r <file>
+            Extract packets from this pcap file.
+
+     Miscellaneous options:
+
+     -R     disable /dev/rtc usage.
+
+     --ignore-negative-one if the interface's channel can't be determined ignore the mismatch, needed for unpatched cfg80211
+
+     --deauth-rc <rc>, -Z <rc> Provide a reason code when doing deauthication (between 0 and 255). By default, 7 is used: Class 3 frame received from unassociated STA. 0 is a reserved value. Reason codes explanations can be found in  the
+     IEEE802.11 standard or in https://mrncciew.com/2014/10/11/802-11-mgmt-deauth-disassociation-frames/
+
+     Attack modes:
+
+     -0 <count>, --deauth=<count>
+            This attack sends deauthentication packets to one or more clients which are currently associated with a particular access point. Deauthenticating clients can be done for a number of reasons: Recovering a hidden ESSID. This is
+            an  ESSID  which  is not being broadcast. Another term for this is "cloaked" or Capturing WPA/WPA2 handshakes by forcing clients to reauthenticate or Generate ARP requests (Windows clients sometimes flush their ARP cache when
+            disconnected).  Of course, this attack is totally useless if there are no associated wireless client or on fake authentications.
+
+     -1 <delay>, --fakeauth=<delay>
+            The fake authentication attack allows you to perform the two types of WEP authentication (Open System and Shared Key) plus associate with the access point (AP). This is only useful when you need an associated MAC  address  in
+            various  aireplay-ng  attacks and there is currently no associated client. It should be noted that the fake authentication attack does NOT generate any ARP packets. Fake authentication cannot be used to authenticate/associate
+            with WPA/WPA2 Access Points.
+
+     -2, --interactive
+            This attack allows you to choose a specific packet for replaying (injecting). The attack can obtain packets to replay from two sources. The first being a live flow of packets from your wireless card. The second being  from  a
+            pcap  file. Reading from a file is an often overlooked feature of aireplay-ng. This allows you read packets from other capture sessions or quite often, various attacks generate pcap files for easy reuse. A common use of read‐
+            ing a file containing a packet your created with packetforge-ng.
+
+     -3, --arpreplay
+            The classic ARP request replay attack is the most effective way to generate new initialization vectors (IVs), and works very reliably. The program listens for an ARP packet then retransmits it back to the access point.  This,
+            in  turn, causes the access point to repeat the ARP packet with a new IV. The program retransmits the same ARP packet over and over. However, each ARP packet repeated by the access point has a new IVs. It is all these new IVs
+            which allow you to determine the WEP key.
+
+     -4, --chopchop
+            This attack, when successful, can decrypt a WEP data packet without knowing the key. It can even work against dynamic WEP. This attack does not recover the WEP key itself, but merely reveals the plaintext. However,  some  ac‐
+            cess  points  are  not vulnerable to this attack. Some may seem vulnerable at first but actually drop data packets shorter than 60 bytes. If the access point drops packets shorter than 42 bytes, aireplay-ng tries to guess the
+            rest of the missing data, as far as the headers are predictable. If an IP packet is captured, it additionally checks if the checksum of the header is correct after guessing the missing parts of it.  This  attack  requires  at
+            least one WEP data packet.
+
+     -5, --fragment
+            This  attack,  when  successful,  can obtain 1500 bytes of PRGA (pseudo random generation algorithm). This attack does not recover the WEP key itself, but merely obtains the PRGA. The PRGA can then be used to generate packets
+            with packetforge-ng which are in turn used for various injection attacks. It requires at least one data packet to be received from the access point in order to initiate the attack.
+
+     -6, --caffe-latte
+            In general, for an attack to work, the attacker has to be in the range of an AP and a connected client (fake or real). Caffe Latte attacks allows one to gather enough packets to crack a WEP key without the need of an  AP,  it
+            just need a client to be in range.
+
+     -7, --cfrag
+            This attack turns IP or ARP packets from a client into ARP request against the client. This attack works especially well against ad-hoc networks. As well it can be used against softAP clients and normal AP clients.
+
+     -8, --migmode
+            This attack works against Cisco Aironet access points configured in WPA Migration Mode, which enables both WPA and WEP clients to associate to an access point using the same Service Set Identifier (SSID).  The program listens
+            for  a  WEP-encapsulated  broadcast ARP packet, bitflips it to make it into an ARP coming from the attacker's MAC address and retransmits it to the access point. This, in turn, causes the access point to repeat the ARP packet
+            with a new IV and also to forward the ARP reply to the attacker with a new IV. The program retransmits the same ARP packet over and over. However, each ARP packet repeated by the access point has a new IV as does the ARP  re‐
+            ply forwarded to the attacker by the access point. It is all these new IVs which allow you to determine the WEP key.
+
+     -9, --test
+            Tests injection and quality.
+
+FRAGMENTATION VERSUS CHOPCHOP
+     Fragmentation:
+
+          Pros
+            - Can obtain the full packet length of 1500 bytes XOR. This means you can subsequently pretty well create any size of packet.
+            - May work where chopchop does not
+            - Is extremely fast. It yields the XOR stream extremely quickly when successful.
+
+          Cons
+            - Setup to execute the attack is more subject to the device drivers. For example, Atheros does not generate the correct packets unless the wireless card is set to the mac address you are spoofing.
+            - You need to be physically closer to the access point since if any packets are lost then the attack fails.
+
+     Chopchop
+
+          Pro
+            - May work where frag does not work.
+
+          Cons
+            - Cannot be used against every access point.
+            - The maximum XOR bits is limited to the length of the packet you chopchop against.
+            - Much slower then the fragmentation attack.
+
+AUTHOR
+     This manual page was written by Adam Cecile <gandalf@le-vert.net> for the Debian system (but may be used by others).  Permission is granted to copy, distribute and/or modify this document under the terms of the GNU General
+     Public License, Version 2 or any later version published by the Free Software Foundation On Debian systems, the complete text of the GNU General Public License can be found in /usr/share/common-licenses/GPL.
+
+SEE ALSO
+     airbase-ng(8)
+     airmon-ng(8)
+     airodump-ng(8)
+     airodump-ng-oui-update(8)
+     airserv-ng(8)
+     airtun-ng(8)
+     besside-ng(8)
+     easside-ng(8)
+     tkiptun-ng(8)
+     wesside-ng(8)
+     aircrack-ng(1)
+     airdecap-ng(1)
+     airdecloak-ng(1)
+     airolib-ng(1)
+     besside-ng-crawler(1)
+     buddy-ng(1)
+     ivstools(1)
+     kstats(1)
+     makeivs-ng(1)
+     packetforge-ng(1)
+     wpaclean(1)
+     airventriloquist(8)
+
+Version 1.7.0                                                                                                      May 2022                                                                                                    AIREPLAY-NG(8)
+AIRBASE-NG(8)                                                                                              System Manager's Manual                                                                                              AIRBASE-NG(8)
+
+NAME
+     airbase-ng - multi-purpose tool aimed at attacking clients as opposed to the Access Point (AP) itself
+
+SYNOPSIS
+     airbase-ng [options] <interface name>
+
+DESCRIPTION
+     airbase-ng is multi-purpose tool aimed at attacking clients as opposed to the Access Point (AP) itself. Since it is so versatile and flexible, summarizing it is a challenge. Here are some of the feature highlights:
+
+     - Implements the Caffe Latte WEP client attack
+     - Implements the Hirte WEP client attack
+     - Ability to cause the WPA/WPA2 handshake to be captured
+     - Ability to act as an ad-hoc Access Point
+     - Ability to act as a full Access Point
+     - Ability to filter by SSID or client MAC addresses
+     - Ability to manipulate and resend packets
+     - Ability to encrypt sent packets and decrypt received packets
+
+     The main idea is of the implementation is that it should encourage clients to associate with the fake AP, not prevent them from accessing the real AP.
+
+     A tap interface (atX) is created when airbase-ng is run. This can be used to receive decrypted packets or to send encrypted packets.
+
+     As  real  clients  will  most probably send probe requests for common/configured networks, these frames are important for binding a client to our softAP. In this case, the AP will respond to any probe request with a proper probe re‐
+     sponse, which tells the client to authenticate to the airbase-ng BSSID. That being said, this mode could possibly disrupt the correct functionality of many APs on the same channel.
+
+OPTIONS
+     -H, --help
+            Shows the help screen.
+
+     -a <bssid>
+            If the BSSID is not explicitly specified by using "-a <BSSID>", then the current MAC of the specified interface is used.
+
+     -i <iface>
+            Also capture and process from this interface in addition to the replay interface.
+
+     -w <WEP key>
+            If WEP should be used as encryption, then the parameter "-w <WEP key>" sets the en-/decryption key. This is sufficient to let airbase-ng set all the appropriate flags by itself.  If the softAP operates  with  WEP  encryption,
+            the client can choose to use open system authentication or shared key authentication. Both authentication methods are supported by airbase-ng. But to get a keystream, the user can try to force the client to use shared key au‐
+            thentication. "-s" forces a shared key auth and "-S <len>" sets the challenge length.
+
+     -h <MAC>
+            This is the source MAC for the man-in-the-middle attack. The "-M" must also be specified.
+
+     -f <disallow>
+            If this option is not specified, it defaults to "-f allow". This means the various client MAC filters (-d and -D) define which clients to accept.
+
+            By using the "-f disallow" option, this reverses selection and causes airbase-ng to ignore the clients specified by the filters.
+
+     -W <0|1>
+            This sets the beacon WEP flag. Remember that clients will normally only connect to APs which are the same as themselves. Meaning WEP to WEP, open to open.
+
+            The "auto" option is to allow airbase-ng to automatically set the flag based on context of the other options specified. For example, if you set a WEP key with -w, then the beacon flag would be set to WEP.
+
+            One other use of "auto" is to deal with clients which can automatically adjust their connection type. However, these are few and far between.
+
+            In practice, it is best to set the value to the type of clients you are dealing with.
+
+     -q     This suppresses printing any statistics or status information.
+
+     -v     This prints additional messages and details to assist in debugging.
+
+     -M     This option is not implemented yet. It is a man-in-the-middle attack between specified clients and BSSIDs.
+
+     -A, --ad-hoc
+            This causes airbase-ng to act as an ad-hoc client instead of a normal Access Point.
+
+            In ad-hoc mode airbase-ng also sends beacons, but doesn't need any authentication/association. It can be activated by using "-A". The soft AP will adjust all flags needed to simulate a station in ad-hoc mode automatically and
+            generate a random MAC, which is used as CELL MAC instead of the BSSID. This can be overwritten by the "-a <BSSID>" tag. The interface MAC will then be used as source mac, which can be changed with "-h <sourceMAC>".
+
+     -Y <in|out|both>
+            The  parameter "-Y" enables the "external processing" Mode. This creates a second interface "atX", which is used to replay/modify/drop or inject packets at will. This interface must also be brought up with ifconfig and an ex‐
+            ternal tool is needed to create a loop on that interface.
+
+            The packet structure is rather simple: the ethernet header (14 bytes) is ignored and right after that follows the complete ieee80211 frame the same way it is going to be processed by airbase-ng (for incoming packets)  or  be‐
+            fore the packets will be sent out of the wireless card (outgoing packets). This mode intercepts all data packets and loops them through an external application, which decides what happens with them. The MAC and IP of the sec‐
+            ond tap interface doesn't matter, as real ethernet frames on this interface are dropped anyway.
+
+            There  are 3 arguments for "-Y": "in", "out" and "both", which specify the direction of frames to loop through the external application. Obviously "in" redirects only incoming (through the wireless NIC) frames, while outgoing
+            frames aren't touched. "out" does the opposite, it only loops outgoing packets and "both" sends all both directions through the second tap interface.
+
+            There is a small and simple example application to replay all frames on the second interface. The tool is called "replay.py" and is located in "./test". It's written in python, but the language doesn't matter. It  uses  pcapy
+            to  read  the  frames  and  scapy  to  possibly  alter/show  and reinject the frames. The tool as it is, simply replays all frames and prints a short summary of the received frames. The variable "packet" contains the complete
+            ieee80211 packet, which can easily be dissected and modified using scapy.
+
+            This can be compared to ettercap filters, but is more powerful, as a real programming language can be used to build complex logic for filtering and packet customization. The downside on using python is, that it adds  a  delay
+            of around 100ms and the cpu utilizations is rather large on a high speed network, but its perfect for a demonstration with only a few lines of code.
+
+     -c <channel>
+            This is used to specify the channel on which to run the Access Point.
+
+     -X, --hidden
+            This causes the Access Point to hide the SSID and to not broadcast the value.
+
+     -s     When specified, this forces shared key authentication for all clients.
+
+            The soft AP will send an "authentication method unsupported" rejection to any open system authentication request if "-s" is specified.
+
+     -S     It  sets  the  shared  key  challenge length, which can be anything from 16 to 1480. The default is 128 bytes. It is the number of bytes used in the random challenge. Since one tag can contain a maximum size of 255 bytes, any
+            value above 255 creates several challenge tags until all specified bytes are written. Many clients ignore values different than 128 bytes so this option may not always work.
+
+     -L, --caffe-latte
+            Airbase-ng also contains the new caffe-latte attack, which is also implemented in aireplay-ng as attack "-6". It can be used with "-L" or "caffe-latte". This attack specifically works against clients, as it waits for a broad‐
+            cast arp request, which happens to be a gratuitous arp. See this for an explanation of what a gratuitous arp is. It then flips a few bits in the sender MAC and IP, corrects the ICV (crc32) value  and  sends  it  back  to  the
+            client,  where  it came from. The point why this attack works in practice is, that at least windows sends gratuitous arps after a connection on layer 2 is established and a static ip is set, or dhcp fails and windows assigned
+            an IP out of 169.254.X.X.
+
+            "-x <pps>" sets the number of packets per second to send when performing the caffe-latte attack. At the moment, this attack doesn't stop, it continuously sends arp requests. Airodump-ng is needed to capture the replies.
+
+     -N, --cfrag
+            This attack listens for an ARP request or IP packet from the client. Once one is received, a small amount of PRGA is extracted and then used to create an ARP request packet targeted to the client. This ARP request is actually
+            made of up of multiple packet fragments such that when received, the client will respond.
+
+            This attack works especially well against ad-hoc networks. As well it can be used against softAP clients and normal AP clients.
+
+     -x <nbpps>
+            This sets the number of packets per second that packets will be sent (default: 100).
+
+     -y     When using this option, the fake AP will not respond to broadcast probes. A broadcast probe is where the specific AP is not identified uniquely. Typically, most APs will respond with probe responses to a broadcast probe. This
+            flag will prevent this happening. It will only respond when the specific AP is uniquely requested.
+
+     -0     This enables all WPA/WPA2/WEP Tags to be enabled in the beacons sent. It cannot be specified when also using -z or -Z.
+
+     -z <type>
+            This specifies the WPA beacon tags. The valid values are: 1=WEP40 2=TKIP 3=WRAP 4=CCMP 5=WEP104.
+
+     -Z <type>
+            same as -z, but for WPA2
+
+     -V <type>
+            This specifies the valid EAPOL types. The valid values are: 1=MD5 2=SHA1 3=auto
+
+     -F <prefix>
+            This option causes airbase-ng to write all sent and received packets to a pcap file on disk. This is the file prefix (like airodump-ng -w).
+
+     -P     This causes the fake access point to respond to all probes regardless of the ESSIDs specified.
+
+     -I <interval>
+            This sets the time in milliseconds between each beacon.
+
+     -C <seconds>
+            The wildcard ESSIDs will also be beaconed this number of seconds. A good typical value to use is "-C 60" (require -P).
+
+     -n <hex>
+            ANonce (nonce from the AP) to use instead of a randomized one. It must be 64 hexadecimal characters.
+
+     Filter options:
+
+     --bssid <MAC>, -b <MAC>
+            BSSID to filter/use.
+
+     --bssids <file>, -B <file>
+            Read a list of BSSIDs out of that file.
+
+     --client <MAC>, -d <MAC>
+            MAC of client to accept.
+
+     --clients <file>, -D <file>
+            Read a list of client's MACs out of that file.
+
+     --essid <ESSID>, -e <ESSID>
+            Specify a single ESSID. For SSID containing special characters, see https://www.aircrack-ng.org/doku.php?id=faq#how_to_use_spaces_double_quote_and_single_quote_etc_in_ap_names
+
+     --essids <file>, -E <file>
+            Read a list of ESSIDs out of that file. It will use the same BSSID for all AP which can generate some interesting output in Airodump-ng like: http://www.chimplabs.com/blog/2015/09/24/unintentional-fun-with-aircrack-ng-at-der‐
+            bycon-5-0/
+
+AUTHOR
+     This manual page was written by Thomas d'Otreppe.  Permission is granted to copy, distribute and/or modify this document under the terms of the GNU General Public License, Version 2 or any later version published by the  Free  Soft‐
+     ware Foundation On Debian systems, the complete text of the GNU General Public License can be found in /usr/share/common-licenses/GPL.
+
+SEE ALSO
+     aireplay-ng(8)
+     airmon-ng(8)
+     airodump-ng(8)
+     airodump-ng-oui-update(8)
+     airserv-ng(8)
+     airtun-ng(8)
+     besside-ng(8)
+     easside-ng(8)
+     tkiptun-ng(8)
+     wesside-ng(8)
+     aircrack-ng(1)
+     airdecap-ng(1)
+     airdecloak-ng(1)
+     airolib-ng(1)
+     besside-ng-crawler(1)
+     buddy-ng(1)
+     ivstools(1)
+     kstats(1)
+     makeivs-ng(1)
+     packetforge-ng(1)
+     wpaclean(1)
+     airventriloquist(8)
+
+Version 1.7.0                                                                                                      May 2022                                                                                                     AIRBASE-NG(8)
+AIROLIB-NG(1)                                                                                              General Commands Manual                                                                                              AIROLIB-NG(1)
+
+NAME
+     airolib-ng - manage and create a WPA/WPA2 pre-computed hashes tables
+
+SYNOPSIS
+     airolib-ng <database> <operation> [options]
+
+DESCRIPTION
+     airolib-ng is a tool for the aircrack-ng suite to store and manage essid and password lists, compute their Pairwise Master Keys (PMKs) and use them in WPA/WPA2 cracking. The program uses the lightweight SQLite3 database as the stor‐
+     age mechanism which is available on most platforms. The SQLite3 database was selected taking in consideration platform availability plus management, memory and disk overhead.
+
+DATABASE
+     database
+            It is name of the database file. Optionally specify the full path.
+
+OPERATION
+     --stats
+            Output information about the database.
+
+     --sql <sql>
+            Execute specified SQL statement.
+
+     --clean [all]
+            Clean the database from old junk. When specifying 'all', it will also reduce filesize if possible and run an integrity check.
+
+     --batch
+            Start/Restart batch-processing all combinations of ESSIDs and passwords. To pause, hit Ctrl-C.
+
+     --verify [all]
+            Verify a set of randomly chosen PMKs. If 'all' is given, all invalid PMK in the database will be deleted.
+
+     --import [essid|passwd] <file>
+            Import a flat file as a list of ESSIDs or passwords.
+
+     import cowpatty <file>
+            Import a coWPAtty file.
+
+     --export cowpatty <essid> <file>
+            Export to a cowpatty file.
+
+AUTHOR
+     This  manual  page was written by Thomas d'Otreppe.  Permission is granted to copy, distribute and/or modify this document under the terms of the GNU General Public License, Version 2 or any later version published by the Free Soft‐
+     ware Foundation On Debian systems, the complete text of the GNU General Public License can be found in /usr/share/common-licenses/GPL.
+
+SEE ALSO
+     airbase-ng(8)
+     aireplay-ng(8)
+     airmon-ng(8)
+     airodump-ng(8)
+     airodump-ng-oui-update(8)
+     airserv-ng(8)
+     airtun-ng(8)
+     besside-ng(8)
+     easside-ng(8)
+     tkiptun-ng(8)
+     wesside-ng(8)
+     aircrack-ng(1)
+     airdecap-ng(1)
+     airdecloak-ng(1)
+     besside-ng-crawler(1)
+     buddy-ng(1)
+     ivstools(1)
+     kstats(1)
+     makeivs-ng(1)
+     packetforge-ng(1)
+     wpaclean(1)
+     airventriloquist(8)
+
+Version 1.7.0                                                                                                      May 2022                                                                                                     AIROLIB-NG(1)
+PACKETFORGE-NG(1)                                                                                          General Commands Manual                                                                                          PACKETFORGE-NG(1)
+
+NAME
+     packetforge-ng - forge packets: ARP, UDP, ICMP or custom packets.
+
+SYNOPSIS
+     packetforge-ng <mode> <options>
+
+DESCRIPTION
+     packetforge-ng  is  a tool to create encrypted packets that can subsequently be used for injection. You may create various types of packets such as arp requests, UDP, ICMP and custom packets. The most common use is to create ARP re‐
+     quests for subsequent injection.
+
+     To create an encrypted packet, you must have a PRGA (pseudo random generation algorithm) file. This is used to encrypt the packet you create. This is typically obtained from aireplay-ng chopchop or fragmentation attacks.
+
+OPTIONS
+     -H, --help
+            Shows the help screen.
+
+     -p <fctrl>
+            Set frame control word (hex)
+
+     -a <bssid>
+            Set Access Point MAC address
+
+     -c <dmac>
+            Set Destination MAC address
+
+     -h <smac>
+            Set Source MAC address
+
+     -j     set FromDS bit
+
+     -o     clear ToDS bit
+
+     -e     disable WEP encryption
+
+     -k <ip:[port]>
+            Set destination IP (and port)
+
+     -l <ip:[port]>
+            Set source IP (and port)
+
+     -w <file>
+            Write packet to this pcap file
+
+     -r <file>
+            Read packet from this pcap file
+
+     -y <file>
+            Read PRGA from this file
+
+     -t <ttl>
+            Set Time To Live in IP-Header
+
+     -s <size>
+            Set size of the generated null packet.
+
+     -0, --arp
+            Forge an ARP packet
+
+     -1, --udp
+            Forge an UDP packet
+
+     -2, --icmp
+            Forge an ICMP packet
+
+     -3, --null
+            Forge a llc null packet
+
+     -9, --custom
+            Build a custom packet, requires -r to read an unencrypted frame out of a pcap file.
+
+EXAMPLE
+     packetforge-ng -y test.xor -a 00:09:5b:12:40:cc -h 00:10:2a:cb:30:14 -k 192.168.1.100 -l 192.168.1.1 -w arp-request.cap
+
+AUTHOR
+     This manual page was written by Thomas d'Otreppe.  Permission is granted to copy, distribute and/or modify this document under the terms of the GNU General Public License, Version 2 or any later version published by the  Free  Soft‐
+     ware Foundation On Debian systems, the complete text of the GNU General Public License can be found in /usr/share/common-licenses/GPL.
+
+SEE ALSO
+     airbase-ng(8)
+     aireplay-ng(8)
+     airmon-ng(8)
+     airodump-ng(8)
+     airodump-ng-oui-update(8)
+     airserv-ng(8)
+     airtun-ng(8)
+     besside-ng(8)
+     easside-ng(8)
+     tkiptun-ng(8)
+     wesside-ng(8)
+     aircrack-ng(1)
+     airdecap-ng(1)
+     airdecloak-ng(1)
+     airolib-ng(1)
+     besside-ng-crawler(1)
+     buddy-ng(1)
+     ivstools(1)
+     kstats(1)
+     makeivs-ng(1)
+     wpaclean(1)
+     airventriloquist(8)
+
+Version 1.7.0                                                                                                      May 2022                                                                                                 PACKETFORGE-NG(1)
+AIRDECAP-NG(1)                                                                                             General Commands Manual                                                                                             AIRDECAP-NG(1)
+
+NAME
+     airdecap-ng - decrypt a WEP/WPA encrypted pcap file
+
+SYNOPSIS
+     airdecap-ng [options] <pcap file>
+
+DESCRIPTION
+     airdecap-ng decrypts a WEP/WPA encrypted pcap file to a unencrypted one by using the right WEP/WPA keys.
+
+OPTIONS
+     -H, --help
+            Shows the help screen.
+
+     -l     Do not remove the 802.11 header.
+
+     -b <bssid>
+            Access point MAC address filter.
+
+     -k <pmk>
+            WPA Pairwise Master Key in hex.
+
+     -e <essid>
+            Target network SSID. For SSID containing special characters, see https://www.aircrack-ng.org/doku.php?id=faq#how_to_use_spaces_double_quote_and_single_quote_etc_in_ap_names
+
+     -p <pass>
+            Target network WPA passphrase.
+
+     -w <key>
+            Target network WEP key in hex.
+
+EXAMPLES
+     airdecap-ng -b 00:09:5B:10:BC:5A open-network.cap
+     airdecap-ng -w 11A3E229084349BC25D97E2939 wep.cap
+     airdecap-ng -e my_essid -p my_passphrase tkip.cap
+
+AUTHOR
+     This  manual  page  was written by Adam Cecile <gandalf@le-vert.net> for the Debian system (but may be used by others).  Permission is granted to copy, distribute and/or modify this document under the terms of the GNU General Public
+     License, Version 2 or any later version published by the Free Software Foundation On Debian systems, the complete text of the GNU General Public License can be found in /usr/share/common-licenses/GPL.
+
+SEE ALSO
+     airbase-ng(8)
+     aireplay-ng(8)
+     airmon-ng(8)
+     airodump-ng(8)
+     airodump-ng-oui-update(8)
+     airserv-ng(8)
+     airtun-ng(8)
+     besside-ng(8)
+     easside-ng(8)
+     tkiptun-ng(8)
+     wesside-ng(8)
+     aircrack-ng(1)
+     airdecloak-ng(1)
+     airolib-ng(1)
+     besside-ng-crawler(1)
+     buddy-ng(1)
+     ivstools(1)
+     kstats(1)
+     makeivs-ng(1)
+     packetforge-ng(1)
+     wpaclean(1)
+     airventriloquist(8)
+
+Version 1.7.0                                                                                                      May 2022                                                                                                    AIRDECAP-NG(1)
+AIRDECLOAK-NG(1)                                                                                           General Commands Manual                                                                                           AIRDECLOAK-NG(1)
+
+NAME
+     airuncloak-ng - Removes wep cloaked framed from a pcap file.
+
+SYNOPSIS
+     airuncloak-ng <options>
+
+DESCRIPTION
+     airuncloak-ng is a tool that removes wep cloaking from a pcap file. Some WIPS (actually one) can actively "prevent" cracking a WEP key by inserting chaff (fake wep frames) in the air to fool aircrack-ng. In some rare cases, cloaking
+     fails and the key can be recovered without removing this chaff. In the cases where the key cannot be recovered, use this tool to filter out chaff.
+
+     The  program  works  by reading the input file and selecting packets from a specific network.  Each selected packet is put into a list and classified (default status is "unknown"). Filters are then applied (in the order specified by
+     the user) on this list. They will change the status of the packets (unknown, uncloaked, potentially cloaked or cloaked).  The order of the filters is really important since each filter will base its analysis amongst other things  on
+     the status of the packets and different orders will give different results.
+
+     Important requirement: The pcap file needs to have all packets (including beacons and all other "useless" packets) for the analysis (and if possible, prism/radiotap headers).
+
+OPTIONS
+     -h, --help
+            Shows the help screen.
+
+     -i <file>
+            Path to the capture file.
+
+     --ssid <ESSID>
+            Essid of the network (not yet implemented) to filter.
+
+     --bssid <BSSID>
+            BSSID of the network to filter.
+
+     --null-packets
+            Assume that null packets can be cloaked (not yet implemented).
+
+     --disable-base-filter
+            Do not apply base filter.
+
+     --drop-frag
+            Drop fragmented packets.
+
+     --filters <filters>
+            Apply different filters (separated by a comma). See below.
+
+FILTERS
+     signal
+            Try to filter based on signal (prism or radiotap headers in the pcap file).
+
+     duplicate_sn
+            Remove all duplicate sequence numbers for both the AP and the client (that are close to each other).
+
+     duplicate_sn_ap
+            Remove duplicate sequence number for the AP only (that are close to each other).
+
+     duplicate_sn_client
+            Remove duplicate sequence number for the client only (that are close to each other).
+
+     consecutive_sn
+            Filter based on the fact that IV should be consecutive (only for AP).
+
+     duplicate_iv
+            Filter out all duplicate IV.
+
+     signal_dup_consec_sn
+            Use signal (if available), duplicate and consecutive sequence number (filtering is much more precise than using all these filters one by one).
+
+AUTHOR
+     This  manual  page was written by Thomas d'Otreppe.  Permission is granted to copy, distribute and/or modify this document under the terms of the GNU General Public License, Version 2 or any later version published by the Free Soft‐
+     ware Foundation On Debian systems, the complete text of the GNU General Public License can be found in /usr/share/common-licenses/GPL.
+
+SEE ALSO
+     airbase-ng(8)
+     aireplay-ng(8)
+     airmon-ng(8)
+     airodump-ng(8)
+     airodump-ng-oui-update(8)
+     airserv-ng(8)
+     airtun-ng(8)
+     besside-ng(8)
+     easside-ng(8)
+     tkiptun-ng(8)
+     wesside-ng(8)
+     aircrack-ng(1)
+     airdecap-ng(1)
+     airolib-ng(1)
+     besside-ng-crawler(1)
+     buddy-ng(1)
+     ivstools(1)
+     kstats(1)
+     makeivs-ng(1)
+     packetforge-ng(1)
+     wpaclean(1)
+     airventriloquist(8)
+
+Version 1.7.0                                                                                                      May 2022                                                                                                  AIRDECLOAK-NG(1)
+AIRSERV-NG(8)                                                                                              System Manager's Manual                                                                                              AIRSERV-NG(8)
+
+NAME
+     airserv-ng - a wireless card server
+
+SYNOPSIS
+     airserv-ng <options>
+
+DESCRIPTION
+     airserv-ng is a wireless card server which allows multiple wireless application programs to independently use a wireless card via a client-server TCP network connection. All operating system and wireless card driver specific code is
+     incorporated into the server. This eliminates the need for each wireless application to contain the complex wireless card and driver logic. It is also supports multiple operating systems.
+
+OPTIONS
+     -h     Shows the help screen.
+
+     -p <port>
+            TCP port to listen on (by default: 666).
+
+     -d <iface>
+            Wifi interface to use.
+
+     -c <chan>
+            Lock interface to this channel.
+
+     -v <level>
+            Debug  level.  There  are 3 debug levels.  Debug level of 1 shows client connection/disconnection (default).  Debug level of 2 shows channel change requests and invalid client command requests in addition to the debug level 1
+            messages.  Debug level of 3 displays a message each time a packet (and its length) is sent to the client. It also include messages from level 2 (and 1).
+
+AUTHOR
+     This manual page was written by Thomas d'Otreppe.  Permission is granted to copy, distribute and/or modify this document under the terms of the GNU General Public License, Version 2 or any later version published by the  Free  Soft‐
+     ware Foundation On Debian systems, the complete text of the GNU General Public License can be found in /usr/share/common-licenses/GPL.
+
+SEE ALSO
+     airbase-ng(8)
+     aireplay-ng(8)
+     airmon-ng(8)
+     airodump-ng(8)
+     airodump-ng-oui-update(8)
+     airtun-ng(8)
+     besside-ng(8)
+     easside-ng(8)
+     tkiptun-ng(8)
+     wesside-ng(8)
+     aircrack-ng(1)
+     airdecap-ng(1)
+     airdecloak-ng(1)
+     airolib-ng(1)
+     besside-ng-crawler(1)
+     buddy-ng(1)
+     ivstools(1)
+     kstats(1)
+     makeivs-ng(1)
+     packetforge-ng(1)
+     wpaclean(1)
+     airventriloquist(8)
+
+Version 1.7.0                                                                                                      May 2022                                                                                                     AIRSERV-NG(8)
+AIRTUN-NG(8)                                                                                               System Manager's Manual                                                                                               AIRTUN-NG(8)
+
+NAME
+     airtun-ng - a virtual tunnel interface creator for aircrack-ng
+
+SYNOPSIS
+     airtun-ng [options] <interface name>
+
+DESCRIPTION
+     airtun-ng creates a virtual tunnel interface (atX) for sending arbitrary IP packets by using raw ieee802.11 packet injection.
+
+OPTIONS
+     -H, --help
+            Shows the help screen.
+
+     -x <pps>
+            Sets maximum number of packets per second.
+
+     -a <BSSID>
+            Specifies the BSSID for the iee802.11 header. In WDS Mode this sets the Receiver.
+
+     -h <SMAC>
+            Specifies the source MAC for the iee802.11 header.
+
+     -i <iface>
+            Sets the capture interface.
+
+     -r <file>
+            Specifies a file to read 802.11 frames.
+
+     -y <PRGA-file>
+            Is the name of the file, which provides the keystream for WEP encoding. (No receiving, just transmitting of IP packets.)
+
+     -w <WEP-key>
+            This is the WEP key to en-/decrypt all traffic going through the tunnel.
+
+     -e <ESSID>
+            Sets the target network SSID (use with -p).
+
+     -p <passphrase>
+            Use this WPA passphrase to decrypt packets (use with -a and -e).
+
+     -t <tods>
+            Defines the ToDS and FromDS bit in the ieee802.11 header. For tods=1, the ToDS bit is set to 1 and FromDS to 0, while tods=0 sets them the other way around. If set to 2, it will be tunneled in a WDS/bridge.
+
+     -m <netmask>, --netmask <netmask>
+            Filters networks based on bssid ^ netmask combination. Needs -d, used in replay mode.
+
+     -d <BSSID>, --bssid <BSSID>
+            Filters networks based on the <BSSID>. Used in replay mode.
+
+     -f, --repeat
+            Enables replay mode. All read frames, filtered by bssid and netmask (if specified), will be replayed.
+
+     -s <transmitter>
+            Set Transmitter MAC address for WDS Mode.
+
+     -b     Bidirectional mode. This enables communication in Transmitter's AND Receiver's networks. Works only if you can see both stations.
+
+EXAMPLES
+     airtun-ng -a 00:14:22:56:F3:4E -t 0 -y keystream.xor wlan0
+
+SEE ALSO
+     airbase-ng(8)
+     aireplay-ng(8)
+     airmon-ng(8)
+     airodump-ng(8)
+     airodump-ng-oui-update(8)
+     airserv-ng(8)
+     besside-ng(8)
+     easside-ng(8)
+     tkiptun-ng(8)
+     wesside-ng(8)
+     aircrack-ng(1)
+     airdecap-ng(1)
+     airdecloak-ng(1)
+     airolib-ng(1)
+     besside-ng-crawler(1)
+     buddy-ng(1)
+     ivstools(1)
+     kstats(1)
+     makeivs-ng(1)
+     packetforge-ng(1)
+     wpaclean(1)
+     airventriloquist(8)
+
+Version 1.7.0                                                                                                      May 2022                                                                                                      AIRTUN-NG(8)
+BESSIDE-NG(8)                                                                                              System Manager's Manual                                                                                              BESSIDE-NG(8)
+
+NAME
+     besside-ng - crack a WEP or WPA key without user intervention and collaborate with WPA cracking statistics
+
+SYNOPSIS
+     besside-ng [options] <interface>
+
+DESCRIPTION
+     besside-ng is a tool which will crack all the WEP networks in range and log all the WPA handshakes.  WPA handshakes can be uploaded to the online cracking service at wpa.darkircop.org.  Wpa.darkircop.com also provides useful statis‐
+     tics based on user-submitted capture files about the feasibility of WPA cracking.
+
+     -b <target mac>
+            Specifies the target's BSSID
+
+     -s <WPA server>
+            Where to upload capture file for cracking. A good choice is wpa.darkircop.org
+
+     -c <chan>
+            Channel lock
+
+     -p <pps>
+            Packages per second to send (flood rate).
+
+     -W     Crack only WPA networks
+
+     -v     Verbose mode. Use -vv for more verbose, -vv for even more and so on.
+
+     -h     Help screen
+
+AUTHOR
+     This  manual  page was written by David Francos Cuartero.  Permission is granted to copy, distribute and/or modify this document under the terms of the GNU General Public License, Version 2 or any later version published by the Free
+     Software Foundation On Debian systems, the complete text of the GNU General Public License can be found in /usr/share/common-licenses/GPL.
+
+SEE ALSO
+     airbase-ng(8)
+     aireplay-ng(8)
+     airmon-ng(8)
+     airodump-ng(8)
+     airodump-ng-oui-update(8)
+     airserv-ng(8)
+     airtun-ng(8)
+     easside-ng(8)
+     tkiptun-ng(8)
+     wesside-ng(8)
+     aircrack-ng(1)
+     airdecap-ng(1)
+     airdecloak-ng(1)
+     airolib-ng(1)
+     besside-ng-crawler(1)
+     buddy-ng(1)
+     ivstools(1)
+     kstats(1)
+     makeivs-ng(1)
+     packetforge-ng(1)
+     wpaclean(1)
+     airventriloquist(8)
+
+Version 1.7.0                                                                                                      May 2022                                                                                                     BESSIDE-NG(8)
+WESSIDE-NG(8)                                                                                              System Manager's Manual                                                                                              WESSIDE-NG(8)
+
+NAME
+     wesside-ng - crack a WEP key of an open network without user intervention
+
+SYNOPSIS
+     wesside-ng <options>
+
+DESCRIPTION
+     wesside-ng  is  an  auto-magic  tool which incorporates a number of techniques to seamlessly obtain a WEP key in minutes. It first identifies a network, then proceeds to associate with it, obtain PRGA (pseudo random generation algo‐
+     rithm) xor data, determine the network IP scheme, reinject ARP requests and finally determine the WEP key. All this is done without your intervention.
+
+OPTIONS
+     -h     Shows the help screen.
+
+     -i <iface>
+            Wireless interface name. (Mandatory)
+
+     -n <network ip>
+            Network IP as in 'who has destination IP (netip) tell source IP (myip)'. Defaults to the source IP on the ARP request which is captured and decrypted. (Optional)
+
+     -m <my ip>
+            'who has destination IP (netip) tell source IP (myip)'. Defaults to the network.123 on the ARP request captured (Optional).
+
+     -a <source mac>
+            Source MAC address (Optional)
+
+     -c     Do not crack the key. Simply capture the packets until control-C is hit to stop the program! (Optional)
+
+     -p <min PRGA>
+            Determines the minimum number of bytes of PRGA which is gathered. Defaults to 128 bytes. (Optional).
+
+     -v <victim MAC>
+            Wireless access point MAC address (Optional).
+
+     -t <threshold>
+            For each number of IVs specified, restart the airecrack-ng PTW engine (Optional). It will restart PTW every <threshold> IVs.
+
+     -f <channel>
+            Allows the highest channel for scanning to be defined. Defaults to channel 11 (Optional).
+
+AUTHOR
+     This manual page was written by Thomas d'Otreppe.  Permission is granted to copy, distribute and/or modify this document under the terms of the GNU General Public License, Version 2 or any later version published by the  Free  Soft‐
+     ware Foundation On Debian systems, the complete text of the GNU General Public License can be found in /usr/share/common-licenses/GPL.
+
+SEE ALSO
+     airbase-ng(8)
+     aireplay-ng(8)
+     airmon-ng(8)
+     airodump-ng(8)
+     airodump-ng-oui-update(8)
+     airserv-ng(8)
+     airtun-ng(8)
+     besside-ng(8)
+     easside-ng(8)
+     tkiptun-ng(8)
+     aircrack-ng(1)
+     airdecap-ng(1)
+     airdecloak-ng(1)
+     airolib-ng(1)
+     besside-ng-crawler(1)
+     buddy-ng(1)
+     ivstools(1)
+     kstats(1)
+     makeivs-ng(1)
+     packetforge-ng(1)
+     wpaclean(1)
+     airventriloquist(8)
+
+Version 1.7.0                                                                                                      May 2022                                                                                                     WESSIDE-NG(8)
+EASSIDE-NG(8)                                                                                              System Manager's Manual                                                                                              EASSIDE-NG(8)
+
+NAME
+     easside-ng - an auto-magic tool which allows you to communicate via an WEP-encrypted AP without knowing the key
+
+SYNOPSIS
+     easside-ng <options>
+
+DESCRIPTION
+     easside-ng  is an auto-magic tool which allows you to communicate via an WEP-encrypted access point (AP) without knowing the WEP key. It first identifies a network, then proceeds to associate with it, obtain PRGA (pseudo random gen‐
+     eration algorithm) xor data, determine the network IP scheme and then setup a TAP interface so that you can communicate with the AP without requiring the WEP key. All this is done without your intervention.
+
+OPTIONS
+     -h     Shows the help screen.
+
+     -v <victim mac>
+            Victim BSSID (Optional).
+
+     -m <src mac>
+            Source MAC address to be used (Optional).
+
+     -i <ip>
+            Source IP address to be used on the wireless LAN. Defaults to the decoded network plus '.123' (Optional).
+
+     -r <router ip>
+            IP address of the AP router. This could be the WAN IP of the AP or an actual router IP depending on the topology. Defaults to the decoded network plus '.1' (Optional).
+
+     -s <buddy ip>
+            IP address of Buddy-ng server (Mandatory)
+
+     -f <iface>
+            Wireless interface to use (Mandatory)
+
+     -c <channel>
+            Lock interface to this channel (Optional).
+
+     -n     Determine Internet IP only.
+
+AUTHOR
+     This manual page was written by Thomas d'Otreppe.  Permission is granted to copy, distribute and/or modify this document under the terms of the GNU General Public License, Version 2 or any later version published by the  Free  Soft‐
+     ware Foundation On Debian systems, the complete text of the GNU General Public License can be found in /usr/share/common-licenses/GPL.
+
+SEE ALSO
+     airbase-ng(8)
+     aireplay-ng(8)
+     airmon-ng(8)
+     airodump-ng(8)
+     airodump-ng-oui-update(8)
+     airserv-ng(8)
+     airtun-ng(8)
+     besside-ng(8)
+     tkiptun-ng(8)
+     wesside-ng(8)
+     aircrack-ng(1)
+     airdecap-ng(1)
+     airdecloak-ng(1)
+     airolib-ng(1)
+     besside-ng-crawler(1)
+     buddy-ng(1)
+     ivstools(1)
+     kstats(1)
+     makeivs-ng(1)
+     packetforge-ng(1)
+     wpaclean(1)
+     airventriloquist(8)
+
+Version 1.7.0                                                                                                      May 2022                                                                                                     EASSIDE-NG(8)
